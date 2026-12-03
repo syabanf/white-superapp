@@ -1,5 +1,5 @@
 import "server-only";
-import { addDays, type DateRange } from "@/lib/dates";
+import { addDays, previousRange, type DateRange } from "@/lib/dates";
 import { formatCompact, formatCurrency, formatDateRange, formatDateShort, formatDateTime, formatDeltaNumber, formatDeltaPercent, formatNumber, formatPercent, truncate } from "@/lib/format";
 import { contentType, isGoodChange, type Delta } from "@/lib/metrics";
 import { getOverviewAds, getOverviewSeo, getOverviewSocial } from "@/features/overview/queries";
@@ -7,7 +7,11 @@ import { getCampaignRows, getSocialDailyFollowers, getTopPostRows, getTopQueryRo
 import type { ReportSection } from "@/features/reports/extras";
 import { getReportSections } from "@/features/reports/sections";
 import { pdfLabels, type PdfLang } from "@/features/reports/strings";
+import { readSections } from "@/features/reports/sections-edit";
+import { applyReportEdits, readSnapshot } from "./compose";
 import type { PdfKpi, PdfModuleBlock, PdfSection, ReportPdfData } from "./types";
+import { CHANNEL_LABEL, parseChannel } from "@/features/ads/channels";
+import type { ChannelCompareRow } from "@/lib/metrics/ads-channels";
 
 const OBJECTIVE_LABEL: Record<string, string> = {
   OUTCOME_TRAFFIC: "Traffic",
@@ -25,6 +29,39 @@ function kpi(label: string, value: string, delta: Delta | null, opts: { lowerIsB
     value,
     delta: `${formatDeltaPercent(delta.pct)}${opts.suffix ?? ""}`,
     deltaGood: isGoodChange(delta, opts.lowerIsBetter ?? false),
+  };
+}
+
+const channelName = (platform: string) => {
+  const p = parseChannel(platform);
+  return p ? CHANNEL_LABEL[p] : platform;
+};
+
+/** Ads "per channel" block: only when the client runs ads on more than one channel. */
+function channelSection(rows: ChannelCompareRow[], currency: string, L: (typeof pdfLabels)[PdfLang]): PdfSection | null {
+  if (rows.length < 2) return null;
+  return {
+    title: L.byChannel,
+    kpis: [],
+    table: {
+      title: L.byChannelTable,
+      columns: [
+        { label: L.colChannel, width: 22 },
+        { label: L.colSpend, width: 18, align: "right" },
+        { label: L.colResults, width: 14, align: "right" },
+        { label: L.colCpr, width: 18, align: "right" },
+        { label: L.colRoas, width: 12, align: "right" },
+        { label: L.colShare, width: 16, align: "right" },
+      ],
+      rows: rows.map((r) => [
+        channelName(r.platform),
+        formatCurrency(r.spend, currency, { compact: true }),
+        formatNumber(r.results),
+        r.cpr == null ? "—" : formatCurrency(r.cpr, currency),
+        r.roas == null ? "—" : `${formatNumber(r.roas, 2)}x`,
+        formatPercent(r.share, 1),
+      ]),
+    },
   };
 }
 
@@ -159,9 +196,12 @@ export async function buildReportPdfData(args: BuildReportPdfArgs): Promise<Repo
   if (args.modules.includes("ADS")) {
     const [ads, campaigns] = await Promise.all([getOverviewAds(clientId, range, previous), getCampaignRows(clientId, range)]);
     if (ads.hasData) {
+      const byChannel = channelSection(ads.byPlatform, currency, L);
+      const multi = byChannel != null;
+      const onlyChannel = ads.byPlatform.length === 1 ? ads.byPlatform[0]!.platform : "META";
       blocks.push({
         key: "ADS",
-        title: L.ads,
+        title: multi ? L.adsMulti : onlyChannel === "META" ? L.ads : `${channelName(onlyChannel)} Ads`,
         kpis: [
           kpi("Belanja iklan", formatCurrency(ads.kpis.spend, currency, { compact: true }), d(ads.spendDelta)),
           kpi("Hasil", formatNumber(ads.kpis.results), d(ads.resultsDelta)),
@@ -189,7 +229,7 @@ export async function buildReportPdfData(args: BuildReportPdfArgs): Promise<Repo
               { label: "Biaya/hasil", width: 20, align: "right" },
             ],
             rows: campaigns.map((c) => [
-              truncate(c.name, 42),
+              multi ? truncate(`${channelName(c.platform)} · ${c.name}`, 42) : truncate(c.name, 42),
               OBJECTIVE_LABEL[c.objective] ?? c.objective,
               formatCurrency(c.spend, currency, { compact: true }),
               formatNumber(c.results),
@@ -197,7 +237,7 @@ export async function buildReportPdfData(args: BuildReportPdfArgs): Promise<Repo
             ]),
           },
         ],
-        sections: [],
+        sections: byChannel ? [byChannel] : [],
       });
     }
   }
@@ -212,4 +252,51 @@ export async function buildReportPdfData(args: BuildReportPdfArgs): Promise<Repo
     modules: blocks,
     aiSummary: args.aiSummary,
   };
+}
+
+type StoredReport = {
+  title: string;
+  dateFrom: Date;
+  dateTo: Date;
+  compare: boolean;
+  modules: string[];
+  language: string;
+  aiSummary: string | null;
+  status: "DRAFT" | "FINAL";
+  snapshot: unknown;
+  sections: unknown;
+};
+type ReportClient = { id: string; name: string; currency: string };
+
+/**
+ * Freeze the numbers of a report. The AI text is not part of the snapshot:
+ * it stays in Report.aiSummary / Report.sections and is merged at render time.
+ */
+export async function buildReportSnapshot(
+  report: Pick<StoredReport, "title" | "dateFrom" | "dateTo" | "compare" | "modules" | "language">,
+  client: ReportClient,
+): Promise<ReportPdfData> {
+  const range = { from: report.dateFrom, to: report.dateTo };
+  return buildReportPdfData({
+    clientId: client.id,
+    clientName: client.name,
+    currency: client.currency,
+    title: report.title,
+    range,
+    previous: previousRange(range),
+    compare: report.compare,
+    modules: report.modules,
+    language: report.language,
+    aiSummary: null,
+  });
+}
+
+/**
+ * What the PDF and the preview render for a stored report: the frozen snapshot
+ * when there is one (old reports without it read live data), plus the edits.
+ */
+export async function loadReportRenderData(report: StoredReport, client: ReportClient): Promise<{ data: ReportPdfData; frozen: boolean }> {
+  const snapshot = readSnapshot(report.snapshot);
+  const base = snapshot ?? (await buildReportSnapshot(report, client));
+  return { data: applyReportEdits(base, report, readSections(report.sections)), frozen: snapshot != null };
 }

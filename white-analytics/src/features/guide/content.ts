@@ -36,7 +36,7 @@ export const GUIDE_SECTIONS: GuideSection[] = [
         items: [
           {
             title: "Buat project",
-            text: "Klik “Klien baru” di sidebar. Pilih jenis project (SEO, Social Media, Meta Ads, atau gabungan) — langkah berikutnya menyesuaikan pilihan itu. Isi nama klien; alamat dashboard dibuat otomatis dari nama.",
+            text: "Klik “Klien baru” di sidebar. Pilih jenis project (SEO, Social Media, Iklan, atau gabungan). Untuk Iklan, centang kanalnya: Meta, Google, TikTok, atau Shopee. Langkah berikutnya menyesuaikan pilihan itu. Isi nama klien; alamat dashboard dibuat otomatis dari nama.",
           },
           {
             title: "Hubungkan sumber data",
@@ -155,8 +155,8 @@ export const GUIDE_SECTIONS: GuideSection[] = [
   },
   {
     id: "ads",
-    title: "Meta Ads",
-    summary: "Belanja, hasil, efisiensi biaya, dan impor CSV.",
+    title: "Iklan berbayar",
+    summary: "Belanja, hasil, efisiensi biaya per kanal (Meta, Google, TikTok, Shopee), dan impor CSV.",
     blocks: [
       {
         kind: "defs",
@@ -174,6 +174,14 @@ export const GUIDE_SECTIONS: GuideSection[] = [
         text: "Kampanye awareness (hasilnya berupa jangkauan) sengaja dikeluarkan dari perhitungan “Hasil” dan CPR, supaya satuannya tidak tercampur dengan konversi.",
       },
       {
+        kind: "defs",
+        items: [
+          { term: "Tab kanal", text: "Klien yang beriklan di lebih dari satu kanal mendapat tab Semua, Meta, Google, TikTok, dan Shopee di halaman Iklan. Tab kanal menyaring semua angka, grafik, tabel, dan peringatan ke kanal itu. Kanal yang belum punya akun tampil sebagai tombol Hubungkan menuju Pengaturan klien." },
+          { term: "Perbandingan kanal", formula: "porsi belanja = belanja kanal ÷ total belanja × 100", text: "Tab Semua menampilkan belanja, hasil, biaya per hasil, ROAS, dan porsi belanja tiap kanal. Hasil, biaya per hasil, dan ROAS hanya dihitung dari kampanye konversi. Satuan hasil bisa berbeda antar kanal, misalnya pembelian di Meta dan pesanan di Shopee." },
+          { term: "ROAS dan GMV", formula: "ROAS = nilai konversi ÷ belanja kampanye konversi", text: "Shopee dan TikTok GMV Max melaporkan GMV, yaitu nilai penjualan kotor dari pesanan yang diatribusikan ke iklan. Di tab kanal itu labelnya menjadi GMV dan ROAS (GMV). Data Shopee hanya sampai level kampanye, tanpa grup iklan dan iklan." },
+        ],
+      },
+      {
         kind: "p",
         text: "Belum menghubungkan akun? Gunakan “Impor CSV” dengan berkas ekspor dari Meta Ads Manager. Kolom dikenali otomatis (Inggris maupun Indonesia), dan mengimpor berkas yang sama dua kali tidak akan menggandakan data.",
       },
@@ -181,8 +189,12 @@ export const GUIDE_SECTIONS: GuideSection[] = [
         kind: "defs",
         items: [
           { term: "Peringatan otomatis", text: "Tiap hari hari terakhir dibandingkan dengan 7 hari sebelumnya per kampanye: CPR naik, CTR turun, ROAS turun, belanja melonjak atau berhenti, dan frekuensi di atas 3. Peringatan level waspada dan kritis juga dikirim ke lonceng notifikasi. Butuh volume minimum supaya angka kecil tidak memicu alarm palsu." },
-          { term: "Analisa AI mingguan", text: "Ringkasan strategis Meta Ads 7 hari terakhir dibuat otomatis paling sering sekali seminggu, lalu tersimpan di tab Analisa pada menu Laporan." },
-          { term: "Campaign Builder", text: "Menu Meta Ads → Campaign Builder. Isi objektif dan anggaran, biarkan AI mengusulkan audiens, penempatan, dan 3 variasi materi berdasarkan Brand Kit, lalu tandai siap dan kirim. Selama aplikasi belum punya izin ads_management dari Meta, pengiriman berupa simulasi: tidak ada yang dibuat di Meta dan tidak ada biaya." },
+          { term: "Review peringatan", text: "Tombol Review di tiap peringatan: tandai sedang ditangani, selesai, atau abaikan dengan alasan, lalu pilih PIC dan tulis catatan. Peringatan yang sudah selesai atau diabaikan pindah ke tab Riwayat selama 30 hari." },
+          { term: "Audit campaign", formula: "skor = 100 − 15 × kritis − 7 × perhatian − 2 × info", text: "Menu Iklan → Audit. Tiap hari setelah sinkronisasi, audit memeriksa 7 hari terakhir: belanja tanpa hasil, pacing budget (di bawah 60% atau di atas 110%), ad set dengan kurang dari 2 materi aktif, CTR di bawah separuh median akun, satu iklan menyerap lebih dari 60% belanja kampanye, kampanye penjualan tanpa nilai pembelian, segmen demografi tanpa hasil, frekuensi ad set di atas 4, nama kampanye di luar pola, dan kampanye aktif tanpa budget atau tanggal mulai. Temuan yang diabaikan tidak mengurangi skor. Status review, PIC, dan catatan terbawa ke audit berikutnya. Temuan yang sudah ditandai selesai tetapi muncul lagi dibuka ulang. Pola nama diatur di Pengaturan klien." },
+          { term: "Analisa otomatis", text: "AI menganalisa Ringkasan, Social Media, SEO, dan Iklan sesuai frekuensi klien: mingguan setiap Senin untuk Senin sampai Minggu sebelumnya, atau bulanan setiap tanggal 1 untuk bulan sebelumnya. Modul tanpa data dilewati. Hasilnya tampil di panel “Analisa otomatis” pada Ringkasan klien dan di tab Analisa pada menu Laporan." },
+          { term: "Campaign Builder", text: "Menu Iklan → Campaign Builder. Pilih platform (Meta, Google, TikTok, Shopee), isi brief: produk atau penawaran, catatan audiens, budget total, dan periode. AI menyusun objektif, 2–3 ad set untuk uji A/B dengan 3 materi masing-masing, nama sesuai pola klien, dan pembagian budget. Yang sudah Anda ketik tidak ditimpa. Draf juga bisa dibuat dari template, dan draf mana pun bisa disimpan sebagai template." },
+          { term: "Perkiraan hasil", formula: "hasil ≈ budget ÷ (CPR histori × faktor jenuh)", text: "CPR dan ROAS 90 hari terakhir klien untuk platform dan objektif yang sama (kalau tidak ada, objektif sama, lalu platform sama, lalu seluruh akun). Faktor jenuh naik 15% tiap budget harian dua kali lipat rata-rata histori, maksimal 2×. Rentang ±15%, ±30%, atau ±50% sesuai banyaknya data. Ad set di bawah budget minimum platform ditandai." },
+          { term: "Cek sebelum kirim dan persetujuan", text: "Daftar cek menggabungkan isian wajib dengan aturan audit: nama sesuai pola, UTM di URL tujuan (ditambahkan otomatis saat disimpan), minimal 2 materi per ad set, budget di atas minimum platform, dan tanggal. Draf lalu diajukan untuk persetujuan dan disetujui manager lain; admin boleh menyetujui draf sendiri. Mengubah draf yang sudah disetujui membuatnya perlu disetujui ulang. Meta dikirim lewat API dalam status dijeda selama izin ads_management ada; tanpa izin itu, dan untuk Google, TikTok, serta Shopee, pengiriman berupa simulasi dan CSV bisa diunduh untuk bulk upload. Setelah sinkronisasi harian, draf terkirim ditautkan ke kampanye aslinya dan performanya tampil di halaman draf." },
         ],
       },
     ],
@@ -211,10 +223,12 @@ export const GUIDE_SECTIONS: GuideSection[] = [
       {
         kind: "steps",
         items: [
-          { title: "Buat laporan PDF", text: "Menu Laporan → tab “Buat laporan”. Pilih modul, periode mengikuti filter global, lalu unduh. Riwayat laporan tersimpan di tab sebelahnya." },
+          { title: "Buat laporan PDF", text: "Menu Laporan → tab “Buat laporan”. Pilih modul, periode mengikuti filter global, lalu buat draft. Angka dibekukan saat draft dibuat." },
+          { title: "Cek dan finalkan", text: "Buka laporan dari tab Riwayat. Koreksi teks analisa, butir rencana aksi, dan catatan per modul, atau sembunyikan bagian yang tidak perlu. Angka tidak bisa diubah; “Muat ulang angka” mengambil data sinkron terbaru. PDF draft bertanda air DRAFT. Setelah “Finalkan”, PDF bersih dan laporan tidak bisa diubah lagi." },
           { title: "Ringkasan strategis", text: "Analisa naratif berbasis angka periode terpilih. Bisa disertakan ke dalam PDF." },
           { title: "Tautan klien", text: "Tab “Link klien” → aktifkan, salin URL. Tambahkan PIN 6 digit bila perlu. Klien hanya bisa melihat; tidak ada tombol ubah dan tidak ada data akun lain." },
-          { title: "Laporan otomatis", text: "Tab Riwayat → Laporan otomatis. Atur jadwal mingguan (tiap Senin, untuk minggu lalu) atau bulanan (tiap tanggal 1, untuk bulan lalu). Laporan dan ringkasan AI dibuat sendiri, lalu tim mendapat notifikasi. “Jalankan sekarang” membuat laporan periode terakhir saat itu juga." },
+          { title: "Analisa otomatis", text: "Panel “Analisa otomatis” di Ringkasan klien menampilkan analisa AI terbaru, perubahan KPI dibanding periode sebelumnya, temuan audit terbuka, dan peringatan terbuka. Manager memilih frekuensinya di panel itu: Mati, Mingguan, atau Bulanan. Klien yang paling perlu perhatian muncul di halaman Portofolio." },
+          { title: "Laporan otomatis", text: "Tab Riwayat → Laporan otomatis. Atur jadwal mingguan (tiap Senin, untuk minggu lalu) atau bulanan (tiap tanggal 1, untuk bulan lalu). Laporan dan ringkasan AI dibuat sendiri sebagai draft, lalu manager klien mendapat notifikasi “Laporan perlu dicek”. “Jalankan sekarang” membuat laporan periode terakhir saat itu juga." },
         ],
       },
     ],
@@ -265,10 +279,16 @@ export const GUIDE_SECTIONS: GuideSection[] = [
           { term: "Apify", text: "Data publik lewat actor Apify: posisi SERP harian untuk rank tracker (dipakai bila DataForSEO kosong) dan followers/post publik Instagram, TikTok, Facebook untuk akun klien & kompetitor — tanpa App Review. Bayar per hasil; reach/impressions tetap butuh Meta." },
           { term: "OpenRouter", text: "Model AI untuk teks (ringkasan laporan, Campaign Builder, chatbot) dan pembuatan gambar di Studio Desain. Tanpa kunci AI sama sekali, hasil teks memakai templat." },
           { term: "Ollama (DeepSeek)", text: "Pengganti OpenRouter untuk semua AI teks. Isi OLLAMA_API_KEY di Environment Variables Vercel dan .env server backend, lalu deploy ulang keduanya. Model bawaannya deepseek-v4.1-flash dan bisa diganti lewat OLLAMA_MODEL. Selama kunci ini terisi, Ollama menang atas kunci OpenRouter di wizard. Kosongkan untuk kembali ke OpenRouter." },
-          { term: "TikTok", text: "Analitik nyata bila Apify diisi (profil & video publik); publikasi belum tersedia (butuh persetujuan Content Posting API)." },
+          { term: "TikTok (Client key/secret)", text: "Langkah Meta. Aplikasi TikTok for Developers dengan Login Kit dan Content Posting API untuk menerbitkan video atau foto dari composer. Tiap klien lalu klik “Hubungkan TikTok” di Pengaturan Klien. Analitik TikTok tetap lewat Apify (profil dan video publik)." },
+          { term: "Google Ads (developer token)", text: "Langkah Iklan. Butuh developer token dari akun manajer (MCC) agency Anda dan Client ID Google dari langkah Google. Token baru hanya bisa membaca akun uji; ajukan Basic Access ke Google agar bisa membaca akun klien. Login customer ID diisi bila akun klien berada di bawah MCC." },
+          { term: "TikTok Ads (App ID/Secret)", text: "Langkah Iklan. Butuh aplikasi TikTok for Business milik agency yang sudah disetujui TikTok. Campaign GMV Max untuk TikTok Shop dan Tokopedia ikut terbaca, dengan GMV sebagai nilai penjualan." },
+          { term: "Shopee Ads (Partner ID/key)", text: "Langkah Iklan. Butuh aplikasi Shopee Open Platform milik agency yang sudah disetujui Shopee. Pemilik toko memberi izin lewat halaman Shopee; izin itu berlaku sampai satu tahun lalu perlu diulang. Data Shopee hanya sampai level campaign." },
         ],
       },
       { kind: "note", tone: "info", text: "Tanpa satu pun kredensial, seluruh aplikasi tetap bisa dipakai dengan data demo — cocok untuk onboarding tim sebelum kredensial siap." },
+      { kind: "note", tone: "info", text: "Google, TikTok, dan Shopee meninjau aplikasi Anda sebelum membuka akses API, dan prosesnya bisa makan beberapa minggu. Ajukan lebih awal. Sampai kuncinya terisi, kanal iklan itu memakai data demo, termasuk saat Anda menekan “Simulasikan koneksi”." },
+      { kind: "note", tone: "warn", text: "TikTok mengambil media langsung dari URL file (PULL_FROM_URL). Domain atau URL prefix tempat media disimpan wajib diverifikasi dulu di portal developer TikTok. Tanpa itu, setiap post TikTok ditolak." },
+      { kind: "note", tone: "warn", text: "Sebelum app lolos audit TikTok, post hanya bisa terbit dengan privasi “Hanya saya” (SELF_ONLY) dan akun tujuan harus privat. Setelah lolos audit, pilihan privasi lain di composer baru bisa dipakai." },
       { kind: "note", tone: "warn", text: "Saat Ollama aktif, data yang diproses AI (angka laporan, memo keuangan, data kandidat, kinerja karyawan, dan chat lead) dikirim ke server ollama.com. Pastikan kebijakan datanya sudah dicek sebelum dipakai untuk data klien." },
     ],
   },

@@ -12,6 +12,7 @@ import {
   canReschedule,
   canTransition,
   isPlatform,
+  MAX_MEDIA_ANY,
   MIN_SCHEDULE_LEAD_MS,
   statusAfterEdit,
   validatePost,
@@ -19,6 +20,7 @@ import {
   type PostStatus,
 } from "@/features/publishing/lib";
 import { publishPost, type PublishPostResult } from "@/features/publishing/scheduler";
+import { composeUtmJson, parseTikTokSettings } from "@/features/publishing/tiktok-options";
 import { p } from "@/features/publishing/strings";
 import { t } from "@/i18n/id";
 
@@ -48,6 +50,7 @@ function draftInput(post: LoadedPost) {
     scheduledAt: post.scheduledAt,
     linkUrl: post.linkUrl,
     firstComment: post.firstComment,
+    tiktok: parseTikTokSettings(post.utm),
   };
 }
 
@@ -81,13 +84,23 @@ const saveSchema = z.object({
   title: z.string().max(160).default(""),
   body: z.string().max(65_000).default(""),
   targets: z.array(z.object({ socialAccountId: z.string().min(1), bodyOverride: z.string().max(65_000).nullable().optional() })).max(20).default([]),
-  mediaIds: z.array(z.string().min(1)).max(10).default([]),
+  // Per-platform caps (IG/FB 10, TikTok photos 35) are enforced by validatePost below.
+  mediaIds: z.array(z.string().min(1)).max(MAX_MEDIA_ANY).default([]),
   mediaAlt: z.record(z.string(), z.string().max(500)).optional(),
   linkUrl: z.string().max(2000).nullable().optional(),
   utm: utmSchema.optional(),
   firstComment: z.string().max(2200).nullable().optional(),
   labels: z.array(z.string().trim().min(1).max(40)).max(20).default([]),
   scheduledAt: z.iso.datetime({ offset: true }).nullable().optional(),
+  tiktok: z
+    .object({
+      privacyLevel: z.string().max(40).nullable(),
+      allowComment: z.boolean(),
+      allowDuet: z.boolean(),
+      allowStitch: z.boolean(),
+    })
+    .nullable()
+    .optional(),
 });
 export type SavePostInput = z.input<typeof saveSchema>;
 
@@ -121,7 +134,8 @@ export async function savePost(input: SavePostInput): Promise<ActionResult<{ id:
   );
   if (!check.ok) return fail(issuesToMessage(p.err.fixIssues, check.issues), "VALIDATION");
 
-  const utm = d.utm && Object.values(d.utm).some(Boolean) ? d.utm : undefined;
+  const tiktok = d.targets.some((tg) => platformOf.get(tg.socialAccountId) === "TIKTOK") ? (d.tiktok ?? null) : null;
+  const utm = composeUtmJson(d.utm && Object.values(d.utm).some(Boolean) ? d.utm : undefined, tiktok);
   const base = {
     title: d.title.trim(),
     body: d.body,

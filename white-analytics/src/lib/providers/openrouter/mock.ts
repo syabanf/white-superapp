@@ -1,5 +1,5 @@
 import { formatCompact, formatCurrency, formatNumber, formatPercent } from "@/lib/format";
-import type { GenerateInsightInput, InsightAdsData, InsightPayload, InsightProvider, InsightSeoData, InsightSocialData } from "./types";
+import type { AuditReviewInput, GenerateInsightInput, InsightAdsData, InsightPayload, InsightProvider, InsightSeoData, InsightSocialData } from "./types";
 
 /**
  * Deterministic template adapter. Fills the exact numbers from the payload so the
@@ -91,7 +91,60 @@ function seoLines(s: InsightSeoData, lang: "id" | "en"): { highlight: string[]; 
   return lang === "id" ? id : en;
 }
 
+const CHANNEL_NAME: Record<string, string> = { META: "Meta", GOOGLE: "Google", TIKTOK: "TikTok", SHOPEE: "Shopee" };
+const channelName = (p: string) => CHANNEL_NAME[p] ?? p;
+
+/** Cross-channel lines, only when more than one ads channel spent in the period. */
+function channelLines(a: InsightAdsData, lang: "id" | "en"): { highlight: string[]; rec: string[]; budget: string[] } {
+  const cur = a.currency || "IDR";
+  const spent = (a.byPlatform ?? []).filter((c) => c.spend > 0);
+  if (spent.length < 2) return { highlight: [], rec: [], budget: [] };
+  const efficient = [...spent].filter((c) => c.cpr != null).sort((x, y) => (x.cpr ?? 0) - (y.cpr ?? 0));
+  const best = efficient[0];
+  const worst = efficient.length > 1 ? efficient[efficient.length - 1] : undefined;
+  const mix = spent.map((c) => `${channelName(c.platform)} ${formatPercent(c.share, 0)}`).join(", ");
+  const line = (c: (typeof spent)[number]) => {
+    const parts = [`${formatCurrency(c.spend, cur, { compact: true })} (${formatPercent(c.share, 1)})`, `${formatNumber(c.results)} ${lang === "id" ? "hasil" : "results"}`];
+    if (c.cpr != null) parts.push(`CPR ${formatCurrency(c.cpr, cur)}`);
+    if (c.roas != null) parts.push(`ROAS ${formatNumber(c.roas, 2)}x`);
+    return `**${channelName(c.platform)}**: ${parts.join(", ")}.`;
+  };
+  if (lang === "id") {
+    return {
+      highlight: [
+        `Belanja iklan tersebar di ${spent.length} kanal: ${mix}.${best ? ` Kanal paling efisien: **${channelName(best.platform)}** dengan CPR ${formatCurrency(best.cpr!, cur)}.` : ""}`,
+      ],
+      rec:
+        best && worst && best !== worst
+          ? [`Geser 10–15% anggaran dari ${channelName(worst.platform)} (CPR ${formatCurrency(worst.cpr!, cur)}) ke ${channelName(best.platform)} (CPR ${formatCurrency(best.cpr!, cur)}), lalu pantau dua minggu.`]
+          : [],
+      budget: spent.map(line),
+    };
+  }
+  return {
+    highlight: [
+      `Ad spend ran across ${spent.length} channels: ${mix}.${best ? ` Most efficient channel: **${channelName(best.platform)}** at CPR ${formatCurrency(best.cpr!, cur)}.` : ""}`,
+    ],
+    rec:
+      best && worst && best !== worst
+        ? [`Move 10–15% of budget from ${channelName(worst.platform)} (CPR ${formatCurrency(worst.cpr!, cur)}) to ${channelName(best.platform)} (CPR ${formatCurrency(best.cpr!, cur)}), then review after two weeks.`]
+        : [],
+    budget: spent.map(line),
+  };
+}
+
 function adsLines(a: InsightAdsData, lang: "id" | "en"): { highlight: string[]; fix: string[]; rec: string[]; budget: string[] } {
+  const channels = channelLines(a, lang);
+  const base = adsLinesSingle(a, lang);
+  return {
+    highlight: [...base.highlight, ...channels.highlight],
+    fix: base.fix,
+    rec: [...channels.rec, ...base.rec],
+    budget: [...channels.budget, ...base.budget],
+  };
+}
+
+function adsLinesSingle(a: InsightAdsData, lang: "id" | "en"): { highlight: string[]; fix: string[]; rec: string[]; budget: string[] } {
   const cur = a.currency || "IDR";
   const sorted = [...a.campaigns].sort((x, y) => (x.cpr || Infinity) - (y.cpr || Infinity));
   const best = sorted.find((c) => c.results > 0 && c.cpr > 0);
@@ -194,10 +247,55 @@ export function generateMockInsight(input: GenerateInsightInput): string {
   return out.join("\n");
 }
 
+const SEVERITY_ORDER = { CRITICAL: 2, WARNING: 1, INFO: 0 } as const;
+
+/** Deterministic ADS_AUDIT review: same findings, same markdown. */
+export function generateMockAuditReview(input: AuditReviewInput): string {
+  const { findings, currency } = input;
+  const count = (s: "CRITICAL" | "WARNING" | "INFO") => findings.filter((f) => f.severity === s).length;
+  const saving = findings.reduce((sum, f) => sum + f.estSaving, 0);
+  const sorted = [...findings].sort(
+    (a, b) => SEVERITY_ORDER[b.severity] - SEVERITY_ORDER[a.severity] || b.estSaving - a.estSaving || a.rule.localeCompare(b.rule) || a.entity.localeCompare(b.entity),
+  );
+  // one action per rule, worst entity first
+  const seen = new Set<string>();
+  const actions: string[] = [];
+  for (const f of sorted) {
+    if (seen.has(f.rule)) continue;
+    seen.add(f.rule);
+    const others = findings.filter((x) => x.rule === f.rule).length - 1;
+    const impact = f.estSaving > 0 ? ` Potensi hemat sekitar ${formatCurrency(f.estSaving, currency)}.` : "";
+    const more = others > 0 ? ` Berlaku juga untuk ${others} temuan sejenis.` : "";
+    actions.push(`**${f.entity}**: ${f.recommendation}${impact}${more}`);
+    if (actions.length === 5) break;
+  }
+  const fillers = [
+    "Jadwalkan review audit mingguan bersama tim dan tetapkan PIC untuk tiap temuan terbuka.",
+    "Catat perubahan yang sudah dijalankan di kolom catatan temuan supaya audit berikutnya bisa dibandingkan.",
+    "Siapkan 2 variasi materi baru per kampanye aktif sebagai cadangan sebelum frekuensi naik.",
+    "Pastikan pola nama kampanye dipakai konsisten oleh semua anggota tim.",
+    "Cocokkan budget harian di platform dengan rencana media bulan ini.",
+  ];
+  for (const f of fillers) {
+    if (actions.length === 5) break;
+    actions.push(f);
+  }
+
+  const summary =
+    findings.length === 0
+      ? `Skor audit ${input.score} dari 100 untuk periode ${input.window.from} s.d. ${input.window.to}. Tidak ada temuan terbuka, struktur akun dan pengeluaran dalam batas sehat.`
+      : `Skor audit ${input.score} dari 100 untuk periode ${input.window.from} s.d. ${input.window.to}. Ada ${findings.length} temuan terbuka: ${count("CRITICAL")} kritis, ${count("WARNING")} perhatian, dan ${count("INFO")} info. Estimasi pemborosan yang bisa dihemat ${formatCurrency(saving, currency)}.`;
+
+  return ["## Ringkasan audit", summary, "", "## 5 aksi prioritas", ...actions.map((a, i) => `${i + 1}. ${a}`)].join("\n");
+}
+
 export const mockInsightProvider: InsightProvider = {
   id: "openrouter-mock",
   model: "mock",
   async generateInsight(input) {
     return generateMockInsight(input);
+  },
+  async generateAuditReview(input) {
+    return generateMockAuditReview(input);
   },
 };

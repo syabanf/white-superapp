@@ -5009,7 +5009,10 @@ type GenerateReportRequest struct {
 	state    protoimpl.MessageState `protogen:"open.v1"`
 	ClientId string                 `protobuf:"bytes,1,opt,name=client_id,json=clientId,proto3" json:"client_id,omitempty"`
 	// YYYY-MM
-	Month         string `protobuf:"bytes,2,opt,name=month,proto3" json:"month,omitempty"`
+	Month string `protobuf:"bytes,2,opt,name=month,proto3" json:"month,omitempty"`
+	// Overwrite a hand-edited summary with a new AI summary. Without it an
+	// edited summary is kept and only the numbers are recomputed.
+	Force         bool `protobuf:"varint,3,opt,name=force,proto3" json:"force,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -5058,6 +5061,84 @@ func (x *GenerateReportRequest) GetMonth() string {
 	return ""
 }
 
+func (x *GenerateReportRequest) GetForce() bool {
+	if x != nil {
+		return x.Force
+	}
+	return false
+}
+
+type UpdateReportSummaryRequest struct {
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	ClientId string                 `protobuf:"bytes,1,opt,name=client_id,json=clientId,proto3" json:"client_id,omitempty"`
+	// The report to edit. When empty, month picks the report instead.
+	ReportId string `protobuf:"bytes,2,opt,name=report_id,json=reportId,proto3" json:"report_id,omitempty"`
+	// YYYY-MM, used only when report_id is empty.
+	Month string `protobuf:"bytes,3,opt,name=month,proto3" json:"month,omitempty"`
+	// Markdown, 1 to 20000 characters.
+	Summary       string `protobuf:"bytes,4,opt,name=summary,proto3" json:"summary,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateReportSummaryRequest) Reset() {
+	*x = UpdateReportSummaryRequest{}
+	mi := &file_white_content_v1_content_proto_msgTypes[61]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateReportSummaryRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateReportSummaryRequest) ProtoMessage() {}
+
+func (x *UpdateReportSummaryRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_white_content_v1_content_proto_msgTypes[61]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateReportSummaryRequest.ProtoReflect.Descriptor instead.
+func (*UpdateReportSummaryRequest) Descriptor() ([]byte, []int) {
+	return file_white_content_v1_content_proto_rawDescGZIP(), []int{61}
+}
+
+func (x *UpdateReportSummaryRequest) GetClientId() string {
+	if x != nil {
+		return x.ClientId
+	}
+	return ""
+}
+
+func (x *UpdateReportSummaryRequest) GetReportId() string {
+	if x != nil {
+		return x.ReportId
+	}
+	return ""
+}
+
+func (x *UpdateReportSummaryRequest) GetMonth() string {
+	if x != nil {
+		return x.Month
+	}
+	return ""
+}
+
+func (x *UpdateReportSummaryRequest) GetSummary() string {
+	if x != nil {
+		return x.Summary
+	}
+	return ""
+}
+
 type ReportRef struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	ClientId      string                 `protobuf:"bytes,1,opt,name=client_id,json=clientId,proto3" json:"client_id,omitempty"`
@@ -5068,7 +5149,7 @@ type ReportRef struct {
 
 func (x *ReportRef) Reset() {
 	*x = ReportRef{}
-	mi := &file_white_content_v1_content_proto_msgTypes[61]
+	mi := &file_white_content_v1_content_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5080,7 +5161,7 @@ func (x *ReportRef) String() string {
 func (*ReportRef) ProtoMessage() {}
 
 func (x *ReportRef) ProtoReflect() protoreflect.Message {
-	mi := &file_white_content_v1_content_proto_msgTypes[61]
+	mi := &file_white_content_v1_content_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5093,7 +5174,7 @@ func (x *ReportRef) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReportRef.ProtoReflect.Descriptor instead.
 func (*ReportRef) Descriptor() ([]byte, []int) {
-	return file_white_content_v1_content_proto_rawDescGZIP(), []int{61}
+	return file_white_content_v1_content_proto_rawDescGZIP(), []int{62}
 }
 
 func (x *ReportRef) GetClientId() string {
@@ -5121,7 +5202,7 @@ type ReportBreakdown struct {
 
 func (x *ReportBreakdown) Reset() {
 	*x = ReportBreakdown{}
-	mi := &file_white_content_v1_content_proto_msgTypes[62]
+	mi := &file_white_content_v1_content_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5133,7 +5214,7 @@ func (x *ReportBreakdown) String() string {
 func (*ReportBreakdown) ProtoMessage() {}
 
 func (x *ReportBreakdown) ProtoReflect() protoreflect.Message {
-	mi := &file_white_content_v1_content_proto_msgTypes[62]
+	mi := &file_white_content_v1_content_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5146,7 +5227,7 @@ func (x *ReportBreakdown) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReportBreakdown.ProtoReflect.Descriptor instead.
 func (*ReportBreakdown) Descriptor() ([]byte, []int) {
-	return file_white_content_v1_content_proto_rawDescGZIP(), []int{62}
+	return file_white_content_v1_content_proto_rawDescGZIP(), []int{63}
 }
 
 func (x *ReportBreakdown) GetKey() string {
@@ -5193,7 +5274,7 @@ type ReportPost struct {
 
 func (x *ReportPost) Reset() {
 	*x = ReportPost{}
-	mi := &file_white_content_v1_content_proto_msgTypes[63]
+	mi := &file_white_content_v1_content_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5205,7 +5286,7 @@ func (x *ReportPost) String() string {
 func (*ReportPost) ProtoMessage() {}
 
 func (x *ReportPost) ProtoReflect() protoreflect.Message {
-	mi := &file_white_content_v1_content_proto_msgTypes[63]
+	mi := &file_white_content_v1_content_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5218,7 +5299,7 @@ func (x *ReportPost) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReportPost.ProtoReflect.Descriptor instead.
 func (*ReportPost) Descriptor() ([]byte, []int) {
-	return file_white_content_v1_content_proto_rawDescGZIP(), []int{63}
+	return file_white_content_v1_content_proto_rawDescGZIP(), []int{64}
 }
 
 func (x *ReportPost) GetItemId() string {
@@ -5353,18 +5434,24 @@ type ContentReport struct {
 	Top                 []*ReportPost      `protobuf:"bytes,21,rep,name=top,proto3" json:"top,omitempty"`
 	Bottom              []*ReportPost      `protobuf:"bytes,22,rep,name=bottom,proto3" json:"bottom,omitempty"`
 	// Markdown: summary and recommendations.
-	Summary       string                 `protobuf:"bytes,23,opt,name=summary,proto3" json:"summary,omitempty"`
-	AiModel       string                 `protobuf:"bytes,24,opt,name=ai_model,json=aiModel,proto3" json:"ai_model,omitempty"`
-	CreatedBy     *string                `protobuf:"bytes,25,opt,name=created_by,json=createdBy,proto3,oneof" json:"created_by,omitempty"`
-	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,26,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,27,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	Summary   string                 `protobuf:"bytes,23,opt,name=summary,proto3" json:"summary,omitempty"`
+	AiModel   string                 `protobuf:"bytes,24,opt,name=ai_model,json=aiModel,proto3" json:"ai_model,omitempty"`
+	CreatedBy *string                `protobuf:"bytes,25,opt,name=created_by,json=createdBy,proto3,oneof" json:"created_by,omitempty"`
+	CreatedAt *timestamppb.Timestamp `protobuf:"bytes,26,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt *timestamppb.Timestamp `protobuf:"bytes,27,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	// The summary was edited by hand.
+	SummaryEdited bool `protobuf:"varint,28,opt,name=summary_edited,json=summaryEdited,proto3" json:"summary_edited,omitempty"`
+	// Set only on GenerateReport responses: the edited summary was kept and
+	// only the numbers were recomputed.
+	SummaryKept   bool    `protobuf:"varint,29,opt,name=summary_kept,json=summaryKept,proto3" json:"summary_kept,omitempty"`
+	UpdatedBy     *string `protobuf:"bytes,30,opt,name=updated_by,json=updatedBy,proto3,oneof" json:"updated_by,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ContentReport) Reset() {
 	*x = ContentReport{}
-	mi := &file_white_content_v1_content_proto_msgTypes[64]
+	mi := &file_white_content_v1_content_proto_msgTypes[65]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5376,7 +5463,7 @@ func (x *ContentReport) String() string {
 func (*ContentReport) ProtoMessage() {}
 
 func (x *ContentReport) ProtoReflect() protoreflect.Message {
-	mi := &file_white_content_v1_content_proto_msgTypes[64]
+	mi := &file_white_content_v1_content_proto_msgTypes[65]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5389,7 +5476,7 @@ func (x *ContentReport) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ContentReport.ProtoReflect.Descriptor instead.
 func (*ContentReport) Descriptor() ([]byte, []int) {
-	return file_white_content_v1_content_proto_rawDescGZIP(), []int{64}
+	return file_white_content_v1_content_proto_rawDescGZIP(), []int{65}
 }
 
 func (x *ContentReport) GetId() string {
@@ -5581,6 +5668,27 @@ func (x *ContentReport) GetUpdatedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *ContentReport) GetSummaryEdited() bool {
+	if x != nil {
+		return x.SummaryEdited
+	}
+	return false
+}
+
+func (x *ContentReport) GetSummaryKept() bool {
+	if x != nil {
+		return x.SummaryKept
+	}
+	return false
+}
+
+func (x *ContentReport) GetUpdatedBy() string {
+	if x != nil && x.UpdatedBy != nil {
+		return *x.UpdatedBy
+	}
+	return ""
+}
+
 type ListReportsResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Reports       []*ContentReport       `protobuf:"bytes,1,rep,name=reports,proto3" json:"reports,omitempty"`
@@ -5590,7 +5698,7 @@ type ListReportsResponse struct {
 
 func (x *ListReportsResponse) Reset() {
 	*x = ListReportsResponse{}
-	mi := &file_white_content_v1_content_proto_msgTypes[65]
+	mi := &file_white_content_v1_content_proto_msgTypes[66]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5602,7 +5710,7 @@ func (x *ListReportsResponse) String() string {
 func (*ListReportsResponse) ProtoMessage() {}
 
 func (x *ListReportsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_white_content_v1_content_proto_msgTypes[65]
+	mi := &file_white_content_v1_content_proto_msgTypes[66]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5615,7 +5723,7 @@ func (x *ListReportsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListReportsResponse.ProtoReflect.Descriptor instead.
 func (*ListReportsResponse) Descriptor() ([]byte, []int) {
-	return file_white_content_v1_content_proto_rawDescGZIP(), []int{65}
+	return file_white_content_v1_content_proto_rawDescGZIP(), []int{66}
 }
 
 func (x *ListReportsResponse) GetReports() []*ContentReport {
@@ -5646,7 +5754,7 @@ type DashboardRequest struct {
 
 func (x *DashboardRequest) Reset() {
 	*x = DashboardRequest{}
-	mi := &file_white_content_v1_content_proto_msgTypes[66]
+	mi := &file_white_content_v1_content_proto_msgTypes[67]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5658,7 +5766,7 @@ func (x *DashboardRequest) String() string {
 func (*DashboardRequest) ProtoMessage() {}
 
 func (x *DashboardRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_white_content_v1_content_proto_msgTypes[66]
+	mi := &file_white_content_v1_content_proto_msgTypes[67]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5671,7 +5779,7 @@ func (x *DashboardRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DashboardRequest.ProtoReflect.Descriptor instead.
 func (*DashboardRequest) Descriptor() ([]byte, []int) {
-	return file_white_content_v1_content_proto_rawDescGZIP(), []int{66}
+	return file_white_content_v1_content_proto_rawDescGZIP(), []int{67}
 }
 
 func (x *DashboardRequest) GetClientId() string {
@@ -5771,7 +5879,7 @@ type DashboardKpis struct {
 
 func (x *DashboardKpis) Reset() {
 	*x = DashboardKpis{}
-	mi := &file_white_content_v1_content_proto_msgTypes[67]
+	mi := &file_white_content_v1_content_proto_msgTypes[68]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5783,7 +5891,7 @@ func (x *DashboardKpis) String() string {
 func (*DashboardKpis) ProtoMessage() {}
 
 func (x *DashboardKpis) ProtoReflect() protoreflect.Message {
-	mi := &file_white_content_v1_content_proto_msgTypes[67]
+	mi := &file_white_content_v1_content_proto_msgTypes[68]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5796,7 +5904,7 @@ func (x *DashboardKpis) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DashboardKpis.ProtoReflect.Descriptor instead.
 func (*DashboardKpis) Descriptor() ([]byte, []int) {
-	return file_white_content_v1_content_proto_rawDescGZIP(), []int{67}
+	return file_white_content_v1_content_proto_rawDescGZIP(), []int{68}
 }
 
 func (x *DashboardKpis) GetPlanned() int32 {
@@ -5965,7 +6073,7 @@ type DashboardBucket struct {
 
 func (x *DashboardBucket) Reset() {
 	*x = DashboardBucket{}
-	mi := &file_white_content_v1_content_proto_msgTypes[68]
+	mi := &file_white_content_v1_content_proto_msgTypes[69]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5977,7 +6085,7 @@ func (x *DashboardBucket) String() string {
 func (*DashboardBucket) ProtoMessage() {}
 
 func (x *DashboardBucket) ProtoReflect() protoreflect.Message {
-	mi := &file_white_content_v1_content_proto_msgTypes[68]
+	mi := &file_white_content_v1_content_proto_msgTypes[69]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5990,7 +6098,7 @@ func (x *DashboardBucket) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DashboardBucket.ProtoReflect.Descriptor instead.
 func (*DashboardBucket) Descriptor() ([]byte, []int) {
-	return file_white_content_v1_content_proto_rawDescGZIP(), []int{68}
+	return file_white_content_v1_content_proto_rawDescGZIP(), []int{69}
 }
 
 func (x *DashboardBucket) GetStart() string {
@@ -6108,7 +6216,7 @@ type DashboardCount struct {
 
 func (x *DashboardCount) Reset() {
 	*x = DashboardCount{}
-	mi := &file_white_content_v1_content_proto_msgTypes[69]
+	mi := &file_white_content_v1_content_proto_msgTypes[70]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6120,7 +6228,7 @@ func (x *DashboardCount) String() string {
 func (*DashboardCount) ProtoMessage() {}
 
 func (x *DashboardCount) ProtoReflect() protoreflect.Message {
-	mi := &file_white_content_v1_content_proto_msgTypes[69]
+	mi := &file_white_content_v1_content_proto_msgTypes[70]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6133,7 +6241,7 @@ func (x *DashboardCount) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DashboardCount.ProtoReflect.Descriptor instead.
 func (*DashboardCount) Descriptor() ([]byte, []int) {
-	return file_white_content_v1_content_proto_rawDescGZIP(), []int{69}
+	return file_white_content_v1_content_proto_rawDescGZIP(), []int{70}
 }
 
 func (x *DashboardCount) GetKey() string {
@@ -6163,7 +6271,7 @@ type DashboardStageCycle struct {
 
 func (x *DashboardStageCycle) Reset() {
 	*x = DashboardStageCycle{}
-	mi := &file_white_content_v1_content_proto_msgTypes[70]
+	mi := &file_white_content_v1_content_proto_msgTypes[71]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6175,7 +6283,7 @@ func (x *DashboardStageCycle) String() string {
 func (*DashboardStageCycle) ProtoMessage() {}
 
 func (x *DashboardStageCycle) ProtoReflect() protoreflect.Message {
-	mi := &file_white_content_v1_content_proto_msgTypes[70]
+	mi := &file_white_content_v1_content_proto_msgTypes[71]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6188,7 +6296,7 @@ func (x *DashboardStageCycle) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DashboardStageCycle.ProtoReflect.Descriptor instead.
 func (*DashboardStageCycle) Descriptor() ([]byte, []int) {
-	return file_white_content_v1_content_proto_rawDescGZIP(), []int{70}
+	return file_white_content_v1_content_proto_rawDescGZIP(), []int{71}
 }
 
 func (x *DashboardStageCycle) GetStage() string {
@@ -6242,7 +6350,7 @@ type DashboardPerson struct {
 
 func (x *DashboardPerson) Reset() {
 	*x = DashboardPerson{}
-	mi := &file_white_content_v1_content_proto_msgTypes[71]
+	mi := &file_white_content_v1_content_proto_msgTypes[72]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6254,7 +6362,7 @@ func (x *DashboardPerson) String() string {
 func (*DashboardPerson) ProtoMessage() {}
 
 func (x *DashboardPerson) ProtoReflect() protoreflect.Message {
-	mi := &file_white_content_v1_content_proto_msgTypes[71]
+	mi := &file_white_content_v1_content_proto_msgTypes[72]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6267,7 +6375,7 @@ func (x *DashboardPerson) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DashboardPerson.ProtoReflect.Descriptor instead.
 func (*DashboardPerson) Descriptor() ([]byte, []int) {
-	return file_white_content_v1_content_proto_rawDescGZIP(), []int{71}
+	return file_white_content_v1_content_proto_rawDescGZIP(), []int{72}
 }
 
 func (x *DashboardPerson) GetUserId() string {
@@ -6379,7 +6487,7 @@ type DashboardDay struct {
 
 func (x *DashboardDay) Reset() {
 	*x = DashboardDay{}
-	mi := &file_white_content_v1_content_proto_msgTypes[72]
+	mi := &file_white_content_v1_content_proto_msgTypes[73]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6391,7 +6499,7 @@ func (x *DashboardDay) String() string {
 func (*DashboardDay) ProtoMessage() {}
 
 func (x *DashboardDay) ProtoReflect() protoreflect.Message {
-	mi := &file_white_content_v1_content_proto_msgTypes[72]
+	mi := &file_white_content_v1_content_proto_msgTypes[73]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6404,7 +6512,7 @@ func (x *DashboardDay) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DashboardDay.ProtoReflect.Descriptor instead.
 func (*DashboardDay) Descriptor() ([]byte, []int) {
-	return file_white_content_v1_content_proto_rawDescGZIP(), []int{72}
+	return file_white_content_v1_content_proto_rawDescGZIP(), []int{73}
 }
 
 func (x *DashboardDay) GetDate() string {
@@ -6441,7 +6549,7 @@ type DashboardHeatCell struct {
 
 func (x *DashboardHeatCell) Reset() {
 	*x = DashboardHeatCell{}
-	mi := &file_white_content_v1_content_proto_msgTypes[73]
+	mi := &file_white_content_v1_content_proto_msgTypes[74]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6453,7 +6561,7 @@ func (x *DashboardHeatCell) String() string {
 func (*DashboardHeatCell) ProtoMessage() {}
 
 func (x *DashboardHeatCell) ProtoReflect() protoreflect.Message {
-	mi := &file_white_content_v1_content_proto_msgTypes[73]
+	mi := &file_white_content_v1_content_proto_msgTypes[74]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6466,7 +6574,7 @@ func (x *DashboardHeatCell) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DashboardHeatCell.ProtoReflect.Descriptor instead.
 func (*DashboardHeatCell) Descriptor() ([]byte, []int) {
-	return file_white_content_v1_content_proto_rawDescGZIP(), []int{73}
+	return file_white_content_v1_content_proto_rawDescGZIP(), []int{74}
 }
 
 func (x *DashboardHeatCell) GetWeekday() int32 {
@@ -6511,7 +6619,7 @@ type DashboardBreakdown struct {
 
 func (x *DashboardBreakdown) Reset() {
 	*x = DashboardBreakdown{}
-	mi := &file_white_content_v1_content_proto_msgTypes[74]
+	mi := &file_white_content_v1_content_proto_msgTypes[75]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6523,7 +6631,7 @@ func (x *DashboardBreakdown) String() string {
 func (*DashboardBreakdown) ProtoMessage() {}
 
 func (x *DashboardBreakdown) ProtoReflect() protoreflect.Message {
-	mi := &file_white_content_v1_content_proto_msgTypes[74]
+	mi := &file_white_content_v1_content_proto_msgTypes[75]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6536,7 +6644,7 @@ func (x *DashboardBreakdown) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DashboardBreakdown.ProtoReflect.Descriptor instead.
 func (*DashboardBreakdown) Descriptor() ([]byte, []int) {
-	return file_white_content_v1_content_proto_rawDescGZIP(), []int{74}
+	return file_white_content_v1_content_proto_rawDescGZIP(), []int{75}
 }
 
 func (x *DashboardBreakdown) GetKey() string {
@@ -6607,7 +6715,7 @@ type DashboardPost struct {
 
 func (x *DashboardPost) Reset() {
 	*x = DashboardPost{}
-	mi := &file_white_content_v1_content_proto_msgTypes[75]
+	mi := &file_white_content_v1_content_proto_msgTypes[76]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6619,7 +6727,7 @@ func (x *DashboardPost) String() string {
 func (*DashboardPost) ProtoMessage() {}
 
 func (x *DashboardPost) ProtoReflect() protoreflect.Message {
-	mi := &file_white_content_v1_content_proto_msgTypes[75]
+	mi := &file_white_content_v1_content_proto_msgTypes[76]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6632,7 +6740,7 @@ func (x *DashboardPost) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DashboardPost.ProtoReflect.Descriptor instead.
 func (*DashboardPost) Descriptor() ([]byte, []int) {
-	return file_white_content_v1_content_proto_rawDescGZIP(), []int{75}
+	return file_white_content_v1_content_proto_rawDescGZIP(), []int{76}
 }
 
 func (x *DashboardPost) GetItemId() string {
@@ -6768,7 +6876,7 @@ type DashboardAsset struct {
 
 func (x *DashboardAsset) Reset() {
 	*x = DashboardAsset{}
-	mi := &file_white_content_v1_content_proto_msgTypes[76]
+	mi := &file_white_content_v1_content_proto_msgTypes[77]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6780,7 +6888,7 @@ func (x *DashboardAsset) String() string {
 func (*DashboardAsset) ProtoMessage() {}
 
 func (x *DashboardAsset) ProtoReflect() protoreflect.Message {
-	mi := &file_white_content_v1_content_proto_msgTypes[76]
+	mi := &file_white_content_v1_content_proto_msgTypes[77]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6793,7 +6901,7 @@ func (x *DashboardAsset) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DashboardAsset.ProtoReflect.Descriptor instead.
 func (*DashboardAsset) Descriptor() ([]byte, []int) {
-	return file_white_content_v1_content_proto_rawDescGZIP(), []int{76}
+	return file_white_content_v1_content_proto_rawDescGZIP(), []int{77}
 }
 
 func (x *DashboardAsset) GetAssetId() string {
@@ -6871,7 +6979,7 @@ type DashboardWindow struct {
 
 func (x *DashboardWindow) Reset() {
 	*x = DashboardWindow{}
-	mi := &file_white_content_v1_content_proto_msgTypes[77]
+	mi := &file_white_content_v1_content_proto_msgTypes[78]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6883,7 +6991,7 @@ func (x *DashboardWindow) String() string {
 func (*DashboardWindow) ProtoMessage() {}
 
 func (x *DashboardWindow) ProtoReflect() protoreflect.Message {
-	mi := &file_white_content_v1_content_proto_msgTypes[77]
+	mi := &file_white_content_v1_content_proto_msgTypes[78]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6896,7 +7004,7 @@ func (x *DashboardWindow) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DashboardWindow.ProtoReflect.Descriptor instead.
 func (*DashboardWindow) Descriptor() ([]byte, []int) {
-	return file_white_content_v1_content_proto_rawDescGZIP(), []int{77}
+	return file_white_content_v1_content_proto_rawDescGZIP(), []int{78}
 }
 
 func (x *DashboardWindow) GetGranularity() string {
@@ -7042,7 +7150,7 @@ type ContentDashboard struct {
 
 func (x *ContentDashboard) Reset() {
 	*x = ContentDashboard{}
-	mi := &file_white_content_v1_content_proto_msgTypes[78]
+	mi := &file_white_content_v1_content_proto_msgTypes[79]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7054,7 +7162,7 @@ func (x *ContentDashboard) String() string {
 func (*ContentDashboard) ProtoMessage() {}
 
 func (x *ContentDashboard) ProtoReflect() protoreflect.Message {
-	mi := &file_white_content_v1_content_proto_msgTypes[78]
+	mi := &file_white_content_v1_content_proto_msgTypes[79]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7067,7 +7175,7 @@ func (x *ContentDashboard) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ContentDashboard.ProtoReflect.Descriptor instead.
 func (*ContentDashboard) Descriptor() ([]byte, []int) {
-	return file_white_content_v1_content_proto_rawDescGZIP(), []int{78}
+	return file_white_content_v1_content_proto_rawDescGZIP(), []int{79}
 }
 
 func (x *ContentDashboard) GetFrom() string {
@@ -7136,7 +7244,7 @@ type PortalRequest struct {
 
 func (x *PortalRequest) Reset() {
 	*x = PortalRequest{}
-	mi := &file_white_content_v1_content_proto_msgTypes[79]
+	mi := &file_white_content_v1_content_proto_msgTypes[80]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7148,7 +7256,7 @@ func (x *PortalRequest) String() string {
 func (*PortalRequest) ProtoMessage() {}
 
 func (x *PortalRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_white_content_v1_content_proto_msgTypes[79]
+	mi := &file_white_content_v1_content_proto_msgTypes[80]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7161,7 +7269,7 @@ func (x *PortalRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PortalRequest.ProtoReflect.Descriptor instead.
 func (*PortalRequest) Descriptor() ([]byte, []int) {
-	return file_white_content_v1_content_proto_rawDescGZIP(), []int{79}
+	return file_white_content_v1_content_proto_rawDescGZIP(), []int{80}
 }
 
 func (x *PortalRequest) GetSlug() string {
@@ -7189,7 +7297,7 @@ type PortalFile struct {
 
 func (x *PortalFile) Reset() {
 	*x = PortalFile{}
-	mi := &file_white_content_v1_content_proto_msgTypes[80]
+	mi := &file_white_content_v1_content_proto_msgTypes[81]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7201,7 +7309,7 @@ func (x *PortalFile) String() string {
 func (*PortalFile) ProtoMessage() {}
 
 func (x *PortalFile) ProtoReflect() protoreflect.Message {
-	mi := &file_white_content_v1_content_proto_msgTypes[80]
+	mi := &file_white_content_v1_content_proto_msgTypes[81]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7214,7 +7322,7 @@ func (x *PortalFile) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PortalFile.ProtoReflect.Descriptor instead.
 func (*PortalFile) Descriptor() ([]byte, []int) {
-	return file_white_content_v1_content_proto_rawDescGZIP(), []int{80}
+	return file_white_content_v1_content_proto_rawDescGZIP(), []int{81}
 }
 
 func (x *PortalFile) GetId() string {
@@ -7257,7 +7365,7 @@ type PortalItem struct {
 
 func (x *PortalItem) Reset() {
 	*x = PortalItem{}
-	mi := &file_white_content_v1_content_proto_msgTypes[81]
+	mi := &file_white_content_v1_content_proto_msgTypes[82]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7269,7 +7377,7 @@ func (x *PortalItem) String() string {
 func (*PortalItem) ProtoMessage() {}
 
 func (x *PortalItem) ProtoReflect() protoreflect.Message {
-	mi := &file_white_content_v1_content_proto_msgTypes[81]
+	mi := &file_white_content_v1_content_proto_msgTypes[82]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7282,7 +7390,7 @@ func (x *PortalItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PortalItem.ProtoReflect.Descriptor instead.
 func (*PortalItem) Descriptor() ([]byte, []int) {
-	return file_white_content_v1_content_proto_rawDescGZIP(), []int{81}
+	return file_white_content_v1_content_proto_rawDescGZIP(), []int{82}
 }
 
 func (x *PortalItem) GetId() string {
@@ -7364,7 +7472,7 @@ type ContentReview struct {
 
 func (x *ContentReview) Reset() {
 	*x = ContentReview{}
-	mi := &file_white_content_v1_content_proto_msgTypes[82]
+	mi := &file_white_content_v1_content_proto_msgTypes[83]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7376,7 +7484,7 @@ func (x *ContentReview) String() string {
 func (*ContentReview) ProtoMessage() {}
 
 func (x *ContentReview) ProtoReflect() protoreflect.Message {
-	mi := &file_white_content_v1_content_proto_msgTypes[82]
+	mi := &file_white_content_v1_content_proto_msgTypes[83]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7389,7 +7497,7 @@ func (x *ContentReview) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ContentReview.ProtoReflect.Descriptor instead.
 func (*ContentReview) Descriptor() ([]byte, []int) {
-	return file_white_content_v1_content_proto_rawDescGZIP(), []int{82}
+	return file_white_content_v1_content_proto_rawDescGZIP(), []int{83}
 }
 
 func (x *ContentReview) GetItems() []*PortalItem {
@@ -7414,7 +7522,7 @@ type DecideContentRequest struct {
 
 func (x *DecideContentRequest) Reset() {
 	*x = DecideContentRequest{}
-	mi := &file_white_content_v1_content_proto_msgTypes[83]
+	mi := &file_white_content_v1_content_proto_msgTypes[84]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7426,7 +7534,7 @@ func (x *DecideContentRequest) String() string {
 func (*DecideContentRequest) ProtoMessage() {}
 
 func (x *DecideContentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_white_content_v1_content_proto_msgTypes[83]
+	mi := &file_white_content_v1_content_proto_msgTypes[84]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7439,7 +7547,7 @@ func (x *DecideContentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DecideContentRequest.ProtoReflect.Descriptor instead.
 func (*DecideContentRequest) Descriptor() ([]byte, []int) {
-	return file_white_content_v1_content_proto_rawDescGZIP(), []int{83}
+	return file_white_content_v1_content_proto_rawDescGZIP(), []int{84}
 }
 
 func (x *DecideContentRequest) GetSlug() string {
@@ -7495,7 +7603,7 @@ type PortalFileRequest struct {
 
 func (x *PortalFileRequest) Reset() {
 	*x = PortalFileRequest{}
-	mi := &file_white_content_v1_content_proto_msgTypes[84]
+	mi := &file_white_content_v1_content_proto_msgTypes[85]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7507,7 +7615,7 @@ func (x *PortalFileRequest) String() string {
 func (*PortalFileRequest) ProtoMessage() {}
 
 func (x *PortalFileRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_white_content_v1_content_proto_msgTypes[84]
+	mi := &file_white_content_v1_content_proto_msgTypes[85]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7520,7 +7628,7 @@ func (x *PortalFileRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PortalFileRequest.ProtoReflect.Descriptor instead.
 func (*PortalFileRequest) Descriptor() ([]byte, []int) {
-	return file_white_content_v1_content_proto_rawDescGZIP(), []int{84}
+	return file_white_content_v1_content_proto_rawDescGZIP(), []int{85}
 }
 
 func (x *PortalFileRequest) GetSlug() string {
@@ -8035,10 +8143,16 @@ const file_white_content_v1_content_proto_rawDesc = "" +
 	"\x14DownloadAssetRequest\x12\x1b\n" +
 	"\tclient_id\x18\x01 \x01(\tR\bclientId\x12\x19\n" +
 	"\basset_id\x18\x02 \x01(\tR\aassetId\x12\x18\n" +
-	"\aversion\x18\x03 \x01(\x05R\aversion\"J\n" +
+	"\aversion\x18\x03 \x01(\x05R\aversion\"`\n" +
 	"\x15GenerateReportRequest\x12\x1b\n" +
 	"\tclient_id\x18\x01 \x01(\tR\bclientId\x12\x14\n" +
-	"\x05month\x18\x02 \x01(\tR\x05month\"E\n" +
+	"\x05month\x18\x02 \x01(\tR\x05month\x12\x14\n" +
+	"\x05force\x18\x03 \x01(\bR\x05force\"\x86\x01\n" +
+	"\x1aUpdateReportSummaryRequest\x12\x1b\n" +
+	"\tclient_id\x18\x01 \x01(\tR\bclientId\x12\x1b\n" +
+	"\treport_id\x18\x02 \x01(\tR\breportId\x12\x14\n" +
+	"\x05month\x18\x03 \x01(\tR\x05month\x12\x18\n" +
+	"\asummary\x18\x04 \x01(\tR\asummary\"E\n" +
 	"\tReportRef\x12\x1b\n" +
 	"\tclient_id\x18\x01 \x01(\tR\bclientId\x12\x1b\n" +
 	"\treport_id\x18\x02 \x01(\tR\breportId\"[\n" +
@@ -8067,7 +8181,7 @@ const file_white_content_v1_content_proto_rawDesc = "" +
 	"\vengagements\x18\x0f \x01(\x03R\vengagementsB\x0f\n" +
 	"\r_published_atB\f\n" +
 	"\n" +
-	"_permalink\"\xc9\b\n" +
+	"_permalink\"\xc6\t\n" +
 	"\rContentReport\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1b\n" +
 	"\tclient_id\x18\x02 \x01(\tR\bclientId\x12\x14\n" +
@@ -8103,8 +8217,13 @@ const file_white_content_v1_content_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\x1a \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
-	"updated_at\x18\x1b \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAtB\r\n" +
-	"\v_created_by\"P\n" +
+	"updated_at\x18\x1b \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12%\n" +
+	"\x0esummary_edited\x18\x1c \x01(\bR\rsummaryEdited\x12!\n" +
+	"\fsummary_kept\x18\x1d \x01(\bR\vsummaryKept\x12\"\n" +
+	"\n" +
+	"updated_by\x18\x1e \x01(\tH\x01R\tupdatedBy\x88\x01\x01B\r\n" +
+	"\v_created_byB\r\n" +
+	"\v_updated_by\"P\n" +
 	"\x13ListReportsResponse\x129\n" +
 	"\areports\x18\x01 \x03(\v2\x1f.white.content.v1.ContentReportR\areports\"\xf3\x01\n" +
 	"\x10DashboardRequest\x12\x1b\n" +
@@ -8397,12 +8516,13 @@ const file_white_content_v1_content_proto_rawDesc = "" +
 	"\vUpdateAsset\x12$.white.content.v1.UpdateAssetRequest\x1a\x1d.white.content.v1.AssetDetail\"<\x82\xd3\xe4\x93\x026:\x01*21/v1/content/clients/{client_id}/assets/{asset_id}\x12\xa7\x01\n" +
 	"\x12UploadAssetVersion\x12+.white.content.v1.UploadAssetVersionRequest\x1a\x1d.white.content.v1.AssetDetail\"E\x82\xd3\xe4\x93\x02?:\x01*\":/v1/content/clients/{client_id}/assets/{asset_id}/versions\x12|\n" +
 	"\vDeleteAsset\x12\x1a.white.content.v1.AssetRef\x1a\x16.google.protobuf.Empty\"9\x82\xd3\xe4\x93\x023*1/v1/content/clients/{client_id}/assets/{asset_id}\x12\x98\x01\n" +
-	"\rDownloadAsset\x12&.white.content.v1.DownloadAssetRequest\x1a\x1b.white.content.v1.FileBytes\"B\x82\xd3\xe4\x93\x02<\x12:/v1/content/clients/{client_id}/assets/{asset_id}/download2\xcf\x05\n" +
+	"\rDownloadAsset\x12&.white.content.v1.DownloadAssetRequest\x1a\x1b.white.content.v1.FileBytes\"B\x82\xd3\xe4\x93\x02<\x12:/v1/content/clients/{client_id}/assets/{asset_id}/download2\xfe\x06\n" +
 	"\rReportService\x12\x86\x01\n" +
 	"\vListReports\x12\x1f.white.content.v1.ClientRequest\x1a%.white.content.v1.ListReportsResponse\"/\x82\xd3\xe4\x93\x02)\x12'/v1/content/clients/{client_id}/reports\x12\x8e\x01\n" +
 	"\x0eGenerateReport\x12'.white.content.v1.GenerateReportRequest\x1a\x1f.white.content.v1.ContentReport\"2\x82\xd3\xe4\x93\x02,:\x01*\"'/v1/content/clients/{client_id}/reports\x12\x86\x01\n" +
 	"\tGetReport\x12\x1b.white.content.v1.ReportRef\x1a\x1f.white.content.v1.ContentReport\";\x82\xd3\xe4\x93\x025\x123/v1/content/clients/{client_id}/reports/{report_id}\x12\x8e\x01\n" +
-	"\x11DownloadReportPdf\x12\x1b.white.content.v1.ReportRef\x1a\x1b.white.content.v1.FileBytes\"?\x82\xd3\xe4\x93\x029\x127/v1/content/clients/{client_id}/reports/{report_id}/pdf\x12\x89\x01\n" +
+	"\x11DownloadReportPdf\x12\x1b.white.content.v1.ReportRef\x1a\x1b.white.content.v1.FileBytes\"?\x82\xd3\xe4\x93\x029\x127/v1/content/clients/{client_id}/reports/{report_id}/pdf\x12\xac\x01\n" +
+	"\x13UpdateReportSummary\x12,.white.content.v1.UpdateReportSummaryRequest\x1a\x1f.white.content.v1.ContentReport\"F\x82\xd3\xe4\x93\x02@:\x01*2;/v1/content/clients/{client_id}/reports/{report_id}/summary\x12\x89\x01\n" +
 	"\fGetDashboard\x12\".white.content.v1.DashboardRequest\x1a\".white.content.v1.ContentDashboard\"1\x82\xd3\xe4\x93\x02+\x12)/v1/content/dashboard/clients/{client_id}2\x83\x03\n" +
 	"\rPortalService\x12\x88\x01\n" +
 	"\x10GetContentReview\x12\x1f.white.content.v1.PortalRequest\x1a\x1f.white.content.v1.ContentReview\"2\x82\xd3\xe4\x93\x02,:\x01*\"'/v1/public/content/portal/{slug}:review\x12\x93\x01\n" +
@@ -8422,131 +8542,132 @@ func file_white_content_v1_content_proto_rawDescGZIP() []byte {
 }
 
 var file_white_content_v1_content_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
-var file_white_content_v1_content_proto_msgTypes = make([]protoimpl.MessageInfo, 85)
+var file_white_content_v1_content_proto_msgTypes = make([]protoimpl.MessageInfo, 86)
 var file_white_content_v1_content_proto_goTypes = []any{
-	(PlanStatus)(0),                   // 0: white.content.v1.PlanStatus
-	(ContentFormat)(0),                // 1: white.content.v1.ContentFormat
-	(ItemStatus)(0),                   // 2: white.content.v1.ItemStatus
-	(DesignStatus)(0),                 // 3: white.content.v1.DesignStatus
-	(ReviewDecision)(0),               // 4: white.content.v1.ReviewDecision
-	(AssetKind)(0),                    // 5: white.content.v1.AssetKind
-	(*FileBytes)(nil),                 // 6: white.content.v1.FileBytes
-	(*UploadFile)(nil),                // 7: white.content.v1.UploadFile
-	(*ClientRequest)(nil),             // 8: white.content.v1.ClientRequest
-	(*PlanRef)(nil),                   // 9: white.content.v1.PlanRef
-	(*PlatformFrequency)(nil),         // 10: white.content.v1.PlatformFrequency
-	(*PlanBrief)(nil),                 // 11: white.content.v1.PlanBrief
-	(*Plan)(nil),                      // 12: white.content.v1.Plan
-	(*PlanComment)(nil),               // 13: white.content.v1.PlanComment
-	(*PlanDetail)(nil),                // 14: white.content.v1.PlanDetail
-	(*ListPlansResponse)(nil),         // 15: white.content.v1.ListPlansResponse
-	(*CreatePlanRequest)(nil),         // 16: white.content.v1.CreatePlanRequest
-	(*UpdatePlanRequest)(nil),         // 17: white.content.v1.UpdatePlanRequest
-	(*GeneratePlanDraftRequest)(nil),  // 18: white.content.v1.GeneratePlanDraftRequest
-	(*PlanNoteRequest)(nil),           // 19: white.content.v1.PlanNoteRequest
-	(*AddPlanCommentRequest)(nil),     // 20: white.content.v1.AddPlanCommentRequest
-	(*ItemRef)(nil),                   // 21: white.content.v1.ItemRef
-	(*Item)(nil),                      // 22: white.content.v1.Item
-	(*CaptionRevision)(nil),           // 23: white.content.v1.CaptionRevision
-	(*ItemComment)(nil),               // 24: white.content.v1.ItemComment
-	(*ItemActivity)(nil),              // 25: white.content.v1.ItemActivity
-	(*ItemDetail)(nil),                // 26: white.content.v1.ItemDetail
-	(*ListItemsRequest)(nil),          // 27: white.content.v1.ListItemsRequest
-	(*ListItemsResponse)(nil),         // 28: white.content.v1.ListItemsResponse
-	(*ItemInput)(nil),                 // 29: white.content.v1.ItemInput
-	(*CreateItemRequest)(nil),         // 30: white.content.v1.CreateItemRequest
-	(*UpdateItemRequest)(nil),         // 31: white.content.v1.UpdateItemRequest
-	(*MoveItemRequest)(nil),           // 32: white.content.v1.MoveItemRequest
-	(*ReviseCaptionRequest)(nil),      // 33: white.content.v1.ReviseCaptionRequest
-	(*AddItemCommentRequest)(nil),     // 34: white.content.v1.AddItemCommentRequest
-	(*ScheduleItemRequest)(nil),       // 35: white.content.v1.ScheduleItemRequest
-	(*SizePreset)(nil),                // 36: white.content.v1.SizePreset
-	(*ListSizePresetsResponse)(nil),   // 37: white.content.v1.ListSizePresetsResponse
-	(*DesignTask)(nil),                // 38: white.content.v1.DesignTask
-	(*DesignFile)(nil),                // 39: white.content.v1.DesignFile
-	(*DesignFeedback)(nil),            // 40: white.content.v1.DesignFeedback
-	(*DesignTaskDetail)(nil),          // 41: white.content.v1.DesignTaskDetail
-	(*ListDesignTasksRequest)(nil),    // 42: white.content.v1.ListDesignTasksRequest
-	(*ListDesignTasksResponse)(nil),   // 43: white.content.v1.ListDesignTasksResponse
-	(*DesignTaskRef)(nil),             // 44: white.content.v1.DesignTaskRef
-	(*DesignTaskInput)(nil),           // 45: white.content.v1.DesignTaskInput
-	(*CreateDesignTaskRequest)(nil),   // 46: white.content.v1.CreateDesignTaskRequest
-	(*UpdateDesignTaskRequest)(nil),   // 47: white.content.v1.UpdateDesignTaskRequest
-	(*UploadDesignFilesRequest)(nil),  // 48: white.content.v1.UploadDesignFilesRequest
-	(*ReviewDesignRequest)(nil),       // 49: white.content.v1.ReviewDesignRequest
-	(*DesignFileRef)(nil),             // 50: white.content.v1.DesignFileRef
-	(*AssetFolder)(nil),               // 51: white.content.v1.AssetFolder
-	(*AssetVersion)(nil),              // 52: white.content.v1.AssetVersion
-	(*Asset)(nil),                     // 53: white.content.v1.Asset
-	(*AssetDetail)(nil),               // 54: white.content.v1.AssetDetail
-	(*ListAssetFoldersResponse)(nil),  // 55: white.content.v1.ListAssetFoldersResponse
-	(*CreateAssetFolderRequest)(nil),  // 56: white.content.v1.CreateAssetFolderRequest
-	(*RenameAssetFolderRequest)(nil),  // 57: white.content.v1.RenameAssetFolderRequest
-	(*AssetFolderRef)(nil),            // 58: white.content.v1.AssetFolderRef
-	(*SearchAssetsRequest)(nil),       // 59: white.content.v1.SearchAssetsRequest
-	(*SearchAssetsResponse)(nil),      // 60: white.content.v1.SearchAssetsResponse
-	(*CreateAssetRequest)(nil),        // 61: white.content.v1.CreateAssetRequest
-	(*AssetRef)(nil),                  // 62: white.content.v1.AssetRef
-	(*UpdateAssetRequest)(nil),        // 63: white.content.v1.UpdateAssetRequest
-	(*UploadAssetVersionRequest)(nil), // 64: white.content.v1.UploadAssetVersionRequest
-	(*DownloadAssetRequest)(nil),      // 65: white.content.v1.DownloadAssetRequest
-	(*GenerateReportRequest)(nil),     // 66: white.content.v1.GenerateReportRequest
-	(*ReportRef)(nil),                 // 67: white.content.v1.ReportRef
-	(*ReportBreakdown)(nil),           // 68: white.content.v1.ReportBreakdown
-	(*ReportPost)(nil),                // 69: white.content.v1.ReportPost
-	(*ContentReport)(nil),             // 70: white.content.v1.ContentReport
-	(*ListReportsResponse)(nil),       // 71: white.content.v1.ListReportsResponse
-	(*DashboardRequest)(nil),          // 72: white.content.v1.DashboardRequest
-	(*DashboardKpis)(nil),             // 73: white.content.v1.DashboardKpis
-	(*DashboardBucket)(nil),           // 74: white.content.v1.DashboardBucket
-	(*DashboardCount)(nil),            // 75: white.content.v1.DashboardCount
-	(*DashboardStageCycle)(nil),       // 76: white.content.v1.DashboardStageCycle
-	(*DashboardPerson)(nil),           // 77: white.content.v1.DashboardPerson
-	(*DashboardDay)(nil),              // 78: white.content.v1.DashboardDay
-	(*DashboardHeatCell)(nil),         // 79: white.content.v1.DashboardHeatCell
-	(*DashboardBreakdown)(nil),        // 80: white.content.v1.DashboardBreakdown
-	(*DashboardPost)(nil),             // 81: white.content.v1.DashboardPost
-	(*DashboardAsset)(nil),            // 82: white.content.v1.DashboardAsset
-	(*DashboardWindow)(nil),           // 83: white.content.v1.DashboardWindow
-	(*ContentDashboard)(nil),          // 84: white.content.v1.ContentDashboard
-	(*PortalRequest)(nil),             // 85: white.content.v1.PortalRequest
-	(*PortalFile)(nil),                // 86: white.content.v1.PortalFile
-	(*PortalItem)(nil),                // 87: white.content.v1.PortalItem
-	(*ContentReview)(nil),             // 88: white.content.v1.ContentReview
-	(*DecideContentRequest)(nil),      // 89: white.content.v1.DecideContentRequest
-	(*PortalFileRequest)(nil),         // 90: white.content.v1.PortalFileRequest
-	(v1.SocialPlatform)(0),            // 91: white.common.v1.SocialPlatform
-	(*timestamppb.Timestamp)(nil),     // 92: google.protobuf.Timestamp
-	(*emptypb.Empty)(nil),             // 93: google.protobuf.Empty
+	(PlanStatus)(0),                    // 0: white.content.v1.PlanStatus
+	(ContentFormat)(0),                 // 1: white.content.v1.ContentFormat
+	(ItemStatus)(0),                    // 2: white.content.v1.ItemStatus
+	(DesignStatus)(0),                  // 3: white.content.v1.DesignStatus
+	(ReviewDecision)(0),                // 4: white.content.v1.ReviewDecision
+	(AssetKind)(0),                     // 5: white.content.v1.AssetKind
+	(*FileBytes)(nil),                  // 6: white.content.v1.FileBytes
+	(*UploadFile)(nil),                 // 7: white.content.v1.UploadFile
+	(*ClientRequest)(nil),              // 8: white.content.v1.ClientRequest
+	(*PlanRef)(nil),                    // 9: white.content.v1.PlanRef
+	(*PlatformFrequency)(nil),          // 10: white.content.v1.PlatformFrequency
+	(*PlanBrief)(nil),                  // 11: white.content.v1.PlanBrief
+	(*Plan)(nil),                       // 12: white.content.v1.Plan
+	(*PlanComment)(nil),                // 13: white.content.v1.PlanComment
+	(*PlanDetail)(nil),                 // 14: white.content.v1.PlanDetail
+	(*ListPlansResponse)(nil),          // 15: white.content.v1.ListPlansResponse
+	(*CreatePlanRequest)(nil),          // 16: white.content.v1.CreatePlanRequest
+	(*UpdatePlanRequest)(nil),          // 17: white.content.v1.UpdatePlanRequest
+	(*GeneratePlanDraftRequest)(nil),   // 18: white.content.v1.GeneratePlanDraftRequest
+	(*PlanNoteRequest)(nil),            // 19: white.content.v1.PlanNoteRequest
+	(*AddPlanCommentRequest)(nil),      // 20: white.content.v1.AddPlanCommentRequest
+	(*ItemRef)(nil),                    // 21: white.content.v1.ItemRef
+	(*Item)(nil),                       // 22: white.content.v1.Item
+	(*CaptionRevision)(nil),            // 23: white.content.v1.CaptionRevision
+	(*ItemComment)(nil),                // 24: white.content.v1.ItemComment
+	(*ItemActivity)(nil),               // 25: white.content.v1.ItemActivity
+	(*ItemDetail)(nil),                 // 26: white.content.v1.ItemDetail
+	(*ListItemsRequest)(nil),           // 27: white.content.v1.ListItemsRequest
+	(*ListItemsResponse)(nil),          // 28: white.content.v1.ListItemsResponse
+	(*ItemInput)(nil),                  // 29: white.content.v1.ItemInput
+	(*CreateItemRequest)(nil),          // 30: white.content.v1.CreateItemRequest
+	(*UpdateItemRequest)(nil),          // 31: white.content.v1.UpdateItemRequest
+	(*MoveItemRequest)(nil),            // 32: white.content.v1.MoveItemRequest
+	(*ReviseCaptionRequest)(nil),       // 33: white.content.v1.ReviseCaptionRequest
+	(*AddItemCommentRequest)(nil),      // 34: white.content.v1.AddItemCommentRequest
+	(*ScheduleItemRequest)(nil),        // 35: white.content.v1.ScheduleItemRequest
+	(*SizePreset)(nil),                 // 36: white.content.v1.SizePreset
+	(*ListSizePresetsResponse)(nil),    // 37: white.content.v1.ListSizePresetsResponse
+	(*DesignTask)(nil),                 // 38: white.content.v1.DesignTask
+	(*DesignFile)(nil),                 // 39: white.content.v1.DesignFile
+	(*DesignFeedback)(nil),             // 40: white.content.v1.DesignFeedback
+	(*DesignTaskDetail)(nil),           // 41: white.content.v1.DesignTaskDetail
+	(*ListDesignTasksRequest)(nil),     // 42: white.content.v1.ListDesignTasksRequest
+	(*ListDesignTasksResponse)(nil),    // 43: white.content.v1.ListDesignTasksResponse
+	(*DesignTaskRef)(nil),              // 44: white.content.v1.DesignTaskRef
+	(*DesignTaskInput)(nil),            // 45: white.content.v1.DesignTaskInput
+	(*CreateDesignTaskRequest)(nil),    // 46: white.content.v1.CreateDesignTaskRequest
+	(*UpdateDesignTaskRequest)(nil),    // 47: white.content.v1.UpdateDesignTaskRequest
+	(*UploadDesignFilesRequest)(nil),   // 48: white.content.v1.UploadDesignFilesRequest
+	(*ReviewDesignRequest)(nil),        // 49: white.content.v1.ReviewDesignRequest
+	(*DesignFileRef)(nil),              // 50: white.content.v1.DesignFileRef
+	(*AssetFolder)(nil),                // 51: white.content.v1.AssetFolder
+	(*AssetVersion)(nil),               // 52: white.content.v1.AssetVersion
+	(*Asset)(nil),                      // 53: white.content.v1.Asset
+	(*AssetDetail)(nil),                // 54: white.content.v1.AssetDetail
+	(*ListAssetFoldersResponse)(nil),   // 55: white.content.v1.ListAssetFoldersResponse
+	(*CreateAssetFolderRequest)(nil),   // 56: white.content.v1.CreateAssetFolderRequest
+	(*RenameAssetFolderRequest)(nil),   // 57: white.content.v1.RenameAssetFolderRequest
+	(*AssetFolderRef)(nil),             // 58: white.content.v1.AssetFolderRef
+	(*SearchAssetsRequest)(nil),        // 59: white.content.v1.SearchAssetsRequest
+	(*SearchAssetsResponse)(nil),       // 60: white.content.v1.SearchAssetsResponse
+	(*CreateAssetRequest)(nil),         // 61: white.content.v1.CreateAssetRequest
+	(*AssetRef)(nil),                   // 62: white.content.v1.AssetRef
+	(*UpdateAssetRequest)(nil),         // 63: white.content.v1.UpdateAssetRequest
+	(*UploadAssetVersionRequest)(nil),  // 64: white.content.v1.UploadAssetVersionRequest
+	(*DownloadAssetRequest)(nil),       // 65: white.content.v1.DownloadAssetRequest
+	(*GenerateReportRequest)(nil),      // 66: white.content.v1.GenerateReportRequest
+	(*UpdateReportSummaryRequest)(nil), // 67: white.content.v1.UpdateReportSummaryRequest
+	(*ReportRef)(nil),                  // 68: white.content.v1.ReportRef
+	(*ReportBreakdown)(nil),            // 69: white.content.v1.ReportBreakdown
+	(*ReportPost)(nil),                 // 70: white.content.v1.ReportPost
+	(*ContentReport)(nil),              // 71: white.content.v1.ContentReport
+	(*ListReportsResponse)(nil),        // 72: white.content.v1.ListReportsResponse
+	(*DashboardRequest)(nil),           // 73: white.content.v1.DashboardRequest
+	(*DashboardKpis)(nil),              // 74: white.content.v1.DashboardKpis
+	(*DashboardBucket)(nil),            // 75: white.content.v1.DashboardBucket
+	(*DashboardCount)(nil),             // 76: white.content.v1.DashboardCount
+	(*DashboardStageCycle)(nil),        // 77: white.content.v1.DashboardStageCycle
+	(*DashboardPerson)(nil),            // 78: white.content.v1.DashboardPerson
+	(*DashboardDay)(nil),               // 79: white.content.v1.DashboardDay
+	(*DashboardHeatCell)(nil),          // 80: white.content.v1.DashboardHeatCell
+	(*DashboardBreakdown)(nil),         // 81: white.content.v1.DashboardBreakdown
+	(*DashboardPost)(nil),              // 82: white.content.v1.DashboardPost
+	(*DashboardAsset)(nil),             // 83: white.content.v1.DashboardAsset
+	(*DashboardWindow)(nil),            // 84: white.content.v1.DashboardWindow
+	(*ContentDashboard)(nil),           // 85: white.content.v1.ContentDashboard
+	(*PortalRequest)(nil),              // 86: white.content.v1.PortalRequest
+	(*PortalFile)(nil),                 // 87: white.content.v1.PortalFile
+	(*PortalItem)(nil),                 // 88: white.content.v1.PortalItem
+	(*ContentReview)(nil),              // 89: white.content.v1.ContentReview
+	(*DecideContentRequest)(nil),       // 90: white.content.v1.DecideContentRequest
+	(*PortalFileRequest)(nil),          // 91: white.content.v1.PortalFileRequest
+	(v1.SocialPlatform)(0),             // 92: white.common.v1.SocialPlatform
+	(*timestamppb.Timestamp)(nil),      // 93: google.protobuf.Timestamp
+	(*emptypb.Empty)(nil),              // 94: google.protobuf.Empty
 }
 var file_white_content_v1_content_proto_depIdxs = []int32{
-	91,  // 0: white.content.v1.PlatformFrequency.platform:type_name -> white.common.v1.SocialPlatform
+	92,  // 0: white.content.v1.PlatformFrequency.platform:type_name -> white.common.v1.SocialPlatform
 	10,  // 1: white.content.v1.PlanBrief.frequency:type_name -> white.content.v1.PlatformFrequency
 	0,   // 2: white.content.v1.Plan.status:type_name -> white.content.v1.PlanStatus
 	11,  // 3: white.content.v1.Plan.brief:type_name -> white.content.v1.PlanBrief
-	92,  // 4: white.content.v1.Plan.generated_at:type_name -> google.protobuf.Timestamp
-	92,  // 5: white.content.v1.Plan.submitted_at:type_name -> google.protobuf.Timestamp
-	92,  // 6: white.content.v1.Plan.approved_at:type_name -> google.protobuf.Timestamp
-	92,  // 7: white.content.v1.Plan.created_at:type_name -> google.protobuf.Timestamp
-	92,  // 8: white.content.v1.Plan.updated_at:type_name -> google.protobuf.Timestamp
-	92,  // 9: white.content.v1.PlanComment.created_at:type_name -> google.protobuf.Timestamp
+	93,  // 4: white.content.v1.Plan.generated_at:type_name -> google.protobuf.Timestamp
+	93,  // 5: white.content.v1.Plan.submitted_at:type_name -> google.protobuf.Timestamp
+	93,  // 6: white.content.v1.Plan.approved_at:type_name -> google.protobuf.Timestamp
+	93,  // 7: white.content.v1.Plan.created_at:type_name -> google.protobuf.Timestamp
+	93,  // 8: white.content.v1.Plan.updated_at:type_name -> google.protobuf.Timestamp
+	93,  // 9: white.content.v1.PlanComment.created_at:type_name -> google.protobuf.Timestamp
 	12,  // 10: white.content.v1.PlanDetail.plan:type_name -> white.content.v1.Plan
 	22,  // 11: white.content.v1.PlanDetail.items:type_name -> white.content.v1.Item
 	13,  // 12: white.content.v1.PlanDetail.comments:type_name -> white.content.v1.PlanComment
 	12,  // 13: white.content.v1.ListPlansResponse.plans:type_name -> white.content.v1.Plan
 	11,  // 14: white.content.v1.CreatePlanRequest.brief:type_name -> white.content.v1.PlanBrief
 	11,  // 15: white.content.v1.UpdatePlanRequest.brief:type_name -> white.content.v1.PlanBrief
-	92,  // 16: white.content.v1.Item.publish_at:type_name -> google.protobuf.Timestamp
-	91,  // 17: white.content.v1.Item.platform:type_name -> white.common.v1.SocialPlatform
+	93,  // 16: white.content.v1.Item.publish_at:type_name -> google.protobuf.Timestamp
+	92,  // 17: white.content.v1.Item.platform:type_name -> white.common.v1.SocialPlatform
 	1,   // 18: white.content.v1.Item.format:type_name -> white.content.v1.ContentFormat
 	2,   // 19: white.content.v1.Item.status:type_name -> white.content.v1.ItemStatus
-	92,  // 20: white.content.v1.Item.published_at:type_name -> google.protobuf.Timestamp
-	92,  // 21: white.content.v1.Item.approved_at:type_name -> google.protobuf.Timestamp
-	92,  // 22: white.content.v1.Item.created_at:type_name -> google.protobuf.Timestamp
-	92,  // 23: white.content.v1.Item.updated_at:type_name -> google.protobuf.Timestamp
-	92,  // 24: white.content.v1.CaptionRevision.created_at:type_name -> google.protobuf.Timestamp
-	92,  // 25: white.content.v1.ItemComment.created_at:type_name -> google.protobuf.Timestamp
-	92,  // 26: white.content.v1.ItemActivity.created_at:type_name -> google.protobuf.Timestamp
+	93,  // 20: white.content.v1.Item.published_at:type_name -> google.protobuf.Timestamp
+	93,  // 21: white.content.v1.Item.approved_at:type_name -> google.protobuf.Timestamp
+	93,  // 22: white.content.v1.Item.created_at:type_name -> google.protobuf.Timestamp
+	93,  // 23: white.content.v1.Item.updated_at:type_name -> google.protobuf.Timestamp
+	93,  // 24: white.content.v1.CaptionRevision.created_at:type_name -> google.protobuf.Timestamp
+	93,  // 25: white.content.v1.ItemComment.created_at:type_name -> google.protobuf.Timestamp
+	93,  // 26: white.content.v1.ItemActivity.created_at:type_name -> google.protobuf.Timestamp
 	22,  // 27: white.content.v1.ItemDetail.item:type_name -> white.content.v1.Item
 	23,  // 28: white.content.v1.ItemDetail.revisions:type_name -> white.content.v1.CaptionRevision
 	24,  // 29: white.content.v1.ItemDetail.comments:type_name -> white.content.v1.ItemComment
@@ -8555,21 +8676,21 @@ var file_white_content_v1_content_proto_depIdxs = []int32{
 	2,   // 32: white.content.v1.ItemDetail.allowed_moves:type_name -> white.content.v1.ItemStatus
 	2,   // 33: white.content.v1.ListItemsRequest.status:type_name -> white.content.v1.ItemStatus
 	22,  // 34: white.content.v1.ListItemsResponse.items:type_name -> white.content.v1.Item
-	92,  // 35: white.content.v1.ItemInput.publish_at:type_name -> google.protobuf.Timestamp
-	91,  // 36: white.content.v1.ItemInput.platform:type_name -> white.common.v1.SocialPlatform
+	93,  // 35: white.content.v1.ItemInput.publish_at:type_name -> google.protobuf.Timestamp
+	92,  // 36: white.content.v1.ItemInput.platform:type_name -> white.common.v1.SocialPlatform
 	1,   // 37: white.content.v1.ItemInput.format:type_name -> white.content.v1.ContentFormat
 	29,  // 38: white.content.v1.CreateItemRequest.item:type_name -> white.content.v1.ItemInput
 	29,  // 39: white.content.v1.UpdateItemRequest.item:type_name -> white.content.v1.ItemInput
 	2,   // 40: white.content.v1.MoveItemRequest.to:type_name -> white.content.v1.ItemStatus
-	92,  // 41: white.content.v1.ScheduleItemRequest.publish_at:type_name -> google.protobuf.Timestamp
+	93,  // 41: white.content.v1.ScheduleItemRequest.publish_at:type_name -> google.protobuf.Timestamp
 	1,   // 42: white.content.v1.SizePreset.format:type_name -> white.content.v1.ContentFormat
 	36,  // 43: white.content.v1.ListSizePresetsResponse.presets:type_name -> white.content.v1.SizePreset
 	3,   // 44: white.content.v1.DesignTask.status:type_name -> white.content.v1.DesignStatus
-	92,  // 45: white.content.v1.DesignTask.created_at:type_name -> google.protobuf.Timestamp
-	92,  // 46: white.content.v1.DesignTask.updated_at:type_name -> google.protobuf.Timestamp
-	92,  // 47: white.content.v1.DesignFile.created_at:type_name -> google.protobuf.Timestamp
+	93,  // 45: white.content.v1.DesignTask.created_at:type_name -> google.protobuf.Timestamp
+	93,  // 46: white.content.v1.DesignTask.updated_at:type_name -> google.protobuf.Timestamp
+	93,  // 47: white.content.v1.DesignFile.created_at:type_name -> google.protobuf.Timestamp
 	4,   // 48: white.content.v1.DesignFeedback.decision:type_name -> white.content.v1.ReviewDecision
-	92,  // 49: white.content.v1.DesignFeedback.created_at:type_name -> google.protobuf.Timestamp
+	93,  // 49: white.content.v1.DesignFeedback.created_at:type_name -> google.protobuf.Timestamp
 	38,  // 50: white.content.v1.DesignTaskDetail.task:type_name -> white.content.v1.DesignTask
 	39,  // 51: white.content.v1.DesignTaskDetail.files:type_name -> white.content.v1.DesignFile
 	40,  // 52: white.content.v1.DesignTaskDetail.feedback:type_name -> white.content.v1.DesignFeedback
@@ -8580,12 +8701,12 @@ var file_white_content_v1_content_proto_depIdxs = []int32{
 	3,   // 57: white.content.v1.UpdateDesignTaskRequest.status:type_name -> white.content.v1.DesignStatus
 	7,   // 58: white.content.v1.UploadDesignFilesRequest.files:type_name -> white.content.v1.UploadFile
 	4,   // 59: white.content.v1.ReviewDesignRequest.decision:type_name -> white.content.v1.ReviewDecision
-	92,  // 60: white.content.v1.AssetFolder.created_at:type_name -> google.protobuf.Timestamp
-	92,  // 61: white.content.v1.AssetVersion.created_at:type_name -> google.protobuf.Timestamp
+	93,  // 60: white.content.v1.AssetFolder.created_at:type_name -> google.protobuf.Timestamp
+	93,  // 61: white.content.v1.AssetVersion.created_at:type_name -> google.protobuf.Timestamp
 	5,   // 62: white.content.v1.Asset.kind:type_name -> white.content.v1.AssetKind
 	52,  // 63: white.content.v1.Asset.current:type_name -> white.content.v1.AssetVersion
-	92,  // 64: white.content.v1.Asset.created_at:type_name -> google.protobuf.Timestamp
-	92,  // 65: white.content.v1.Asset.updated_at:type_name -> google.protobuf.Timestamp
+	93,  // 64: white.content.v1.Asset.created_at:type_name -> google.protobuf.Timestamp
+	93,  // 65: white.content.v1.Asset.updated_at:type_name -> google.protobuf.Timestamp
 	53,  // 66: white.content.v1.AssetDetail.asset:type_name -> white.content.v1.Asset
 	52,  // 67: white.content.v1.AssetDetail.versions:type_name -> white.content.v1.AssetVersion
 	51,  // 68: white.content.v1.ListAssetFoldersResponse.folders:type_name -> white.content.v1.AssetFolder
@@ -8595,45 +8716,45 @@ var file_white_content_v1_content_proto_depIdxs = []int32{
 	7,   // 72: white.content.v1.CreateAssetRequest.file:type_name -> white.content.v1.UploadFile
 	5,   // 73: white.content.v1.UpdateAssetRequest.kind:type_name -> white.content.v1.AssetKind
 	7,   // 74: white.content.v1.UploadAssetVersionRequest.file:type_name -> white.content.v1.UploadFile
-	91,  // 75: white.content.v1.ReportPost.platform:type_name -> white.common.v1.SocialPlatform
+	92,  // 75: white.content.v1.ReportPost.platform:type_name -> white.common.v1.SocialPlatform
 	1,   // 76: white.content.v1.ReportPost.format:type_name -> white.content.v1.ContentFormat
-	92,  // 77: white.content.v1.ReportPost.published_at:type_name -> google.protobuf.Timestamp
-	68,  // 78: white.content.v1.ContentReport.per_platform:type_name -> white.content.v1.ReportBreakdown
-	68,  // 79: white.content.v1.ContentReport.per_format:type_name -> white.content.v1.ReportBreakdown
-	69,  // 80: white.content.v1.ContentReport.posts:type_name -> white.content.v1.ReportPost
-	69,  // 81: white.content.v1.ContentReport.top:type_name -> white.content.v1.ReportPost
-	69,  // 82: white.content.v1.ContentReport.bottom:type_name -> white.content.v1.ReportPost
-	92,  // 83: white.content.v1.ContentReport.created_at:type_name -> google.protobuf.Timestamp
-	92,  // 84: white.content.v1.ContentReport.updated_at:type_name -> google.protobuf.Timestamp
-	70,  // 85: white.content.v1.ListReportsResponse.reports:type_name -> white.content.v1.ContentReport
-	91,  // 86: white.content.v1.DashboardPost.platform:type_name -> white.common.v1.SocialPlatform
+	93,  // 77: white.content.v1.ReportPost.published_at:type_name -> google.protobuf.Timestamp
+	69,  // 78: white.content.v1.ContentReport.per_platform:type_name -> white.content.v1.ReportBreakdown
+	69,  // 79: white.content.v1.ContentReport.per_format:type_name -> white.content.v1.ReportBreakdown
+	70,  // 80: white.content.v1.ContentReport.posts:type_name -> white.content.v1.ReportPost
+	70,  // 81: white.content.v1.ContentReport.top:type_name -> white.content.v1.ReportPost
+	70,  // 82: white.content.v1.ContentReport.bottom:type_name -> white.content.v1.ReportPost
+	93,  // 83: white.content.v1.ContentReport.created_at:type_name -> google.protobuf.Timestamp
+	93,  // 84: white.content.v1.ContentReport.updated_at:type_name -> google.protobuf.Timestamp
+	71,  // 85: white.content.v1.ListReportsResponse.reports:type_name -> white.content.v1.ContentReport
+	92,  // 86: white.content.v1.DashboardPost.platform:type_name -> white.common.v1.SocialPlatform
 	1,   // 87: white.content.v1.DashboardPost.format:type_name -> white.content.v1.ContentFormat
-	92,  // 88: white.content.v1.DashboardPost.published_at:type_name -> google.protobuf.Timestamp
+	93,  // 88: white.content.v1.DashboardPost.published_at:type_name -> google.protobuf.Timestamp
 	5,   // 89: white.content.v1.DashboardAsset.kind:type_name -> white.content.v1.AssetKind
-	92,  // 90: white.content.v1.DashboardAsset.last_uploaded_at:type_name -> google.protobuf.Timestamp
-	73,  // 91: white.content.v1.DashboardWindow.kpis:type_name -> white.content.v1.DashboardKpis
-	74,  // 92: white.content.v1.DashboardWindow.buckets:type_name -> white.content.v1.DashboardBucket
-	75,  // 93: white.content.v1.DashboardWindow.funnel:type_name -> white.content.v1.DashboardCount
-	75,  // 94: white.content.v1.DashboardWindow.statuses:type_name -> white.content.v1.DashboardCount
-	76,  // 95: white.content.v1.DashboardWindow.stage_cycles:type_name -> white.content.v1.DashboardStageCycle
-	75,  // 96: white.content.v1.DashboardWindow.overdue_by_stage:type_name -> white.content.v1.DashboardCount
-	75,  // 97: white.content.v1.DashboardWindow.revision_rounds:type_name -> white.content.v1.DashboardCount
-	75,  // 98: white.content.v1.DashboardWindow.design_versions:type_name -> white.content.v1.DashboardCount
-	77,  // 99: white.content.v1.DashboardWindow.people:type_name -> white.content.v1.DashboardPerson
-	78,  // 100: white.content.v1.DashboardWindow.days:type_name -> white.content.v1.DashboardDay
-	79,  // 101: white.content.v1.DashboardWindow.posting_heat:type_name -> white.content.v1.DashboardHeatCell
-	80,  // 102: white.content.v1.DashboardWindow.by_platform:type_name -> white.content.v1.DashboardBreakdown
-	80,  // 103: white.content.v1.DashboardWindow.by_format:type_name -> white.content.v1.DashboardBreakdown
-	80,  // 104: white.content.v1.DashboardWindow.by_pillar:type_name -> white.content.v1.DashboardBreakdown
-	81,  // 105: white.content.v1.DashboardWindow.posts:type_name -> white.content.v1.DashboardPost
-	82,  // 106: white.content.v1.DashboardWindow.top_assets:type_name -> white.content.v1.DashboardAsset
-	75,  // 107: white.content.v1.DashboardWindow.asset_uploads_by_kind:type_name -> white.content.v1.DashboardCount
-	83,  // 108: white.content.v1.ContentDashboard.current:type_name -> white.content.v1.DashboardWindow
-	83,  // 109: white.content.v1.ContentDashboard.previous:type_name -> white.content.v1.DashboardWindow
-	91,  // 110: white.content.v1.PortalItem.platform:type_name -> white.common.v1.SocialPlatform
+	93,  // 90: white.content.v1.DashboardAsset.last_uploaded_at:type_name -> google.protobuf.Timestamp
+	74,  // 91: white.content.v1.DashboardWindow.kpis:type_name -> white.content.v1.DashboardKpis
+	75,  // 92: white.content.v1.DashboardWindow.buckets:type_name -> white.content.v1.DashboardBucket
+	76,  // 93: white.content.v1.DashboardWindow.funnel:type_name -> white.content.v1.DashboardCount
+	76,  // 94: white.content.v1.DashboardWindow.statuses:type_name -> white.content.v1.DashboardCount
+	77,  // 95: white.content.v1.DashboardWindow.stage_cycles:type_name -> white.content.v1.DashboardStageCycle
+	76,  // 96: white.content.v1.DashboardWindow.overdue_by_stage:type_name -> white.content.v1.DashboardCount
+	76,  // 97: white.content.v1.DashboardWindow.revision_rounds:type_name -> white.content.v1.DashboardCount
+	76,  // 98: white.content.v1.DashboardWindow.design_versions:type_name -> white.content.v1.DashboardCount
+	78,  // 99: white.content.v1.DashboardWindow.people:type_name -> white.content.v1.DashboardPerson
+	79,  // 100: white.content.v1.DashboardWindow.days:type_name -> white.content.v1.DashboardDay
+	80,  // 101: white.content.v1.DashboardWindow.posting_heat:type_name -> white.content.v1.DashboardHeatCell
+	81,  // 102: white.content.v1.DashboardWindow.by_platform:type_name -> white.content.v1.DashboardBreakdown
+	81,  // 103: white.content.v1.DashboardWindow.by_format:type_name -> white.content.v1.DashboardBreakdown
+	81,  // 104: white.content.v1.DashboardWindow.by_pillar:type_name -> white.content.v1.DashboardBreakdown
+	82,  // 105: white.content.v1.DashboardWindow.posts:type_name -> white.content.v1.DashboardPost
+	83,  // 106: white.content.v1.DashboardWindow.top_assets:type_name -> white.content.v1.DashboardAsset
+	76,  // 107: white.content.v1.DashboardWindow.asset_uploads_by_kind:type_name -> white.content.v1.DashboardCount
+	84,  // 108: white.content.v1.ContentDashboard.current:type_name -> white.content.v1.DashboardWindow
+	84,  // 109: white.content.v1.ContentDashboard.previous:type_name -> white.content.v1.DashboardWindow
+	92,  // 110: white.content.v1.PortalItem.platform:type_name -> white.common.v1.SocialPlatform
 	1,   // 111: white.content.v1.PortalItem.format:type_name -> white.content.v1.ContentFormat
-	86,  // 112: white.content.v1.PortalItem.files:type_name -> white.content.v1.PortalFile
-	87,  // 113: white.content.v1.ContentReview.items:type_name -> white.content.v1.PortalItem
+	87,  // 112: white.content.v1.PortalItem.files:type_name -> white.content.v1.PortalFile
+	88,  // 113: white.content.v1.ContentReview.items:type_name -> white.content.v1.PortalItem
 	8,   // 114: white.content.v1.PlanService.ListPlans:input_type -> white.content.v1.ClientRequest
 	16,  // 115: white.content.v1.PlanService.CreatePlan:input_type -> white.content.v1.CreatePlanRequest
 	9,   // 116: white.content.v1.PlanService.GetPlan:input_type -> white.content.v1.PlanRef
@@ -8654,7 +8775,7 @@ var file_white_content_v1_content_proto_depIdxs = []int32{
 	34,  // 131: white.content.v1.ItemService.AddItemComment:input_type -> white.content.v1.AddItemCommentRequest
 	35,  // 132: white.content.v1.ItemService.ScheduleItem:input_type -> white.content.v1.ScheduleItemRequest
 	21,  // 133: white.content.v1.ItemService.SyncItemStatus:input_type -> white.content.v1.ItemRef
-	93,  // 134: white.content.v1.DesignService.ListSizePresets:input_type -> google.protobuf.Empty
+	94,  // 134: white.content.v1.DesignService.ListSizePresets:input_type -> google.protobuf.Empty
 	42,  // 135: white.content.v1.DesignService.ListDesignTasks:input_type -> white.content.v1.ListDesignTasksRequest
 	46,  // 136: white.content.v1.DesignService.CreateDesignTask:input_type -> white.content.v1.CreateDesignTaskRequest
 	44,  // 137: white.content.v1.DesignService.GetDesignTask:input_type -> white.content.v1.DesignTaskRef
@@ -8675,61 +8796,63 @@ var file_white_content_v1_content_proto_depIdxs = []int32{
 	65,  // 152: white.content.v1.AssetService.DownloadAsset:input_type -> white.content.v1.DownloadAssetRequest
 	8,   // 153: white.content.v1.ReportService.ListReports:input_type -> white.content.v1.ClientRequest
 	66,  // 154: white.content.v1.ReportService.GenerateReport:input_type -> white.content.v1.GenerateReportRequest
-	67,  // 155: white.content.v1.ReportService.GetReport:input_type -> white.content.v1.ReportRef
-	67,  // 156: white.content.v1.ReportService.DownloadReportPdf:input_type -> white.content.v1.ReportRef
-	72,  // 157: white.content.v1.ReportService.GetDashboard:input_type -> white.content.v1.DashboardRequest
-	85,  // 158: white.content.v1.PortalService.GetContentReview:input_type -> white.content.v1.PortalRequest
-	89,  // 159: white.content.v1.PortalService.DecideContent:input_type -> white.content.v1.DecideContentRequest
-	90,  // 160: white.content.v1.PortalService.GetPortalFile:input_type -> white.content.v1.PortalFileRequest
-	15,  // 161: white.content.v1.PlanService.ListPlans:output_type -> white.content.v1.ListPlansResponse
-	14,  // 162: white.content.v1.PlanService.CreatePlan:output_type -> white.content.v1.PlanDetail
-	14,  // 163: white.content.v1.PlanService.GetPlan:output_type -> white.content.v1.PlanDetail
-	14,  // 164: white.content.v1.PlanService.UpdatePlan:output_type -> white.content.v1.PlanDetail
-	93,  // 165: white.content.v1.PlanService.DeletePlan:output_type -> google.protobuf.Empty
-	14,  // 166: white.content.v1.PlanService.GeneratePlanDraft:output_type -> white.content.v1.PlanDetail
-	14,  // 167: white.content.v1.PlanService.SubmitPlan:output_type -> white.content.v1.PlanDetail
-	14,  // 168: white.content.v1.PlanService.ApprovePlan:output_type -> white.content.v1.PlanDetail
-	14,  // 169: white.content.v1.PlanService.RequestPlanChanges:output_type -> white.content.v1.PlanDetail
-	13,  // 170: white.content.v1.PlanService.AddPlanComment:output_type -> white.content.v1.PlanComment
-	28,  // 171: white.content.v1.ItemService.ListItems:output_type -> white.content.v1.ListItemsResponse
-	26,  // 172: white.content.v1.ItemService.CreateItem:output_type -> white.content.v1.ItemDetail
-	26,  // 173: white.content.v1.ItemService.GetItem:output_type -> white.content.v1.ItemDetail
-	26,  // 174: white.content.v1.ItemService.UpdateItem:output_type -> white.content.v1.ItemDetail
-	93,  // 175: white.content.v1.ItemService.DeleteItem:output_type -> google.protobuf.Empty
-	26,  // 176: white.content.v1.ItemService.MoveItem:output_type -> white.content.v1.ItemDetail
-	26,  // 177: white.content.v1.ItemService.ReviseCaption:output_type -> white.content.v1.ItemDetail
-	24,  // 178: white.content.v1.ItemService.AddItemComment:output_type -> white.content.v1.ItemComment
-	26,  // 179: white.content.v1.ItemService.ScheduleItem:output_type -> white.content.v1.ItemDetail
-	26,  // 180: white.content.v1.ItemService.SyncItemStatus:output_type -> white.content.v1.ItemDetail
-	37,  // 181: white.content.v1.DesignService.ListSizePresets:output_type -> white.content.v1.ListSizePresetsResponse
-	43,  // 182: white.content.v1.DesignService.ListDesignTasks:output_type -> white.content.v1.ListDesignTasksResponse
-	41,  // 183: white.content.v1.DesignService.CreateDesignTask:output_type -> white.content.v1.DesignTaskDetail
-	41,  // 184: white.content.v1.DesignService.GetDesignTask:output_type -> white.content.v1.DesignTaskDetail
-	41,  // 185: white.content.v1.DesignService.UpdateDesignTask:output_type -> white.content.v1.DesignTaskDetail
-	41,  // 186: white.content.v1.DesignService.UploadDesignFiles:output_type -> white.content.v1.DesignTaskDetail
-	41,  // 187: white.content.v1.DesignService.ReviewDesign:output_type -> white.content.v1.DesignTaskDetail
-	6,   // 188: white.content.v1.DesignService.DownloadDesignFile:output_type -> white.content.v1.FileBytes
-	55,  // 189: white.content.v1.AssetService.ListAssetFolders:output_type -> white.content.v1.ListAssetFoldersResponse
-	51,  // 190: white.content.v1.AssetService.CreateAssetFolder:output_type -> white.content.v1.AssetFolder
-	51,  // 191: white.content.v1.AssetService.RenameAssetFolder:output_type -> white.content.v1.AssetFolder
-	93,  // 192: white.content.v1.AssetService.DeleteAssetFolder:output_type -> google.protobuf.Empty
-	60,  // 193: white.content.v1.AssetService.SearchAssets:output_type -> white.content.v1.SearchAssetsResponse
-	54,  // 194: white.content.v1.AssetService.CreateAsset:output_type -> white.content.v1.AssetDetail
-	54,  // 195: white.content.v1.AssetService.GetAsset:output_type -> white.content.v1.AssetDetail
-	54,  // 196: white.content.v1.AssetService.UpdateAsset:output_type -> white.content.v1.AssetDetail
-	54,  // 197: white.content.v1.AssetService.UploadAssetVersion:output_type -> white.content.v1.AssetDetail
-	93,  // 198: white.content.v1.AssetService.DeleteAsset:output_type -> google.protobuf.Empty
-	6,   // 199: white.content.v1.AssetService.DownloadAsset:output_type -> white.content.v1.FileBytes
-	71,  // 200: white.content.v1.ReportService.ListReports:output_type -> white.content.v1.ListReportsResponse
-	70,  // 201: white.content.v1.ReportService.GenerateReport:output_type -> white.content.v1.ContentReport
-	70,  // 202: white.content.v1.ReportService.GetReport:output_type -> white.content.v1.ContentReport
-	6,   // 203: white.content.v1.ReportService.DownloadReportPdf:output_type -> white.content.v1.FileBytes
-	84,  // 204: white.content.v1.ReportService.GetDashboard:output_type -> white.content.v1.ContentDashboard
-	88,  // 205: white.content.v1.PortalService.GetContentReview:output_type -> white.content.v1.ContentReview
-	93,  // 206: white.content.v1.PortalService.DecideContent:output_type -> google.protobuf.Empty
-	6,   // 207: white.content.v1.PortalService.GetPortalFile:output_type -> white.content.v1.FileBytes
-	161, // [161:208] is the sub-list for method output_type
-	114, // [114:161] is the sub-list for method input_type
+	68,  // 155: white.content.v1.ReportService.GetReport:input_type -> white.content.v1.ReportRef
+	68,  // 156: white.content.v1.ReportService.DownloadReportPdf:input_type -> white.content.v1.ReportRef
+	67,  // 157: white.content.v1.ReportService.UpdateReportSummary:input_type -> white.content.v1.UpdateReportSummaryRequest
+	73,  // 158: white.content.v1.ReportService.GetDashboard:input_type -> white.content.v1.DashboardRequest
+	86,  // 159: white.content.v1.PortalService.GetContentReview:input_type -> white.content.v1.PortalRequest
+	90,  // 160: white.content.v1.PortalService.DecideContent:input_type -> white.content.v1.DecideContentRequest
+	91,  // 161: white.content.v1.PortalService.GetPortalFile:input_type -> white.content.v1.PortalFileRequest
+	15,  // 162: white.content.v1.PlanService.ListPlans:output_type -> white.content.v1.ListPlansResponse
+	14,  // 163: white.content.v1.PlanService.CreatePlan:output_type -> white.content.v1.PlanDetail
+	14,  // 164: white.content.v1.PlanService.GetPlan:output_type -> white.content.v1.PlanDetail
+	14,  // 165: white.content.v1.PlanService.UpdatePlan:output_type -> white.content.v1.PlanDetail
+	94,  // 166: white.content.v1.PlanService.DeletePlan:output_type -> google.protobuf.Empty
+	14,  // 167: white.content.v1.PlanService.GeneratePlanDraft:output_type -> white.content.v1.PlanDetail
+	14,  // 168: white.content.v1.PlanService.SubmitPlan:output_type -> white.content.v1.PlanDetail
+	14,  // 169: white.content.v1.PlanService.ApprovePlan:output_type -> white.content.v1.PlanDetail
+	14,  // 170: white.content.v1.PlanService.RequestPlanChanges:output_type -> white.content.v1.PlanDetail
+	13,  // 171: white.content.v1.PlanService.AddPlanComment:output_type -> white.content.v1.PlanComment
+	28,  // 172: white.content.v1.ItemService.ListItems:output_type -> white.content.v1.ListItemsResponse
+	26,  // 173: white.content.v1.ItemService.CreateItem:output_type -> white.content.v1.ItemDetail
+	26,  // 174: white.content.v1.ItemService.GetItem:output_type -> white.content.v1.ItemDetail
+	26,  // 175: white.content.v1.ItemService.UpdateItem:output_type -> white.content.v1.ItemDetail
+	94,  // 176: white.content.v1.ItemService.DeleteItem:output_type -> google.protobuf.Empty
+	26,  // 177: white.content.v1.ItemService.MoveItem:output_type -> white.content.v1.ItemDetail
+	26,  // 178: white.content.v1.ItemService.ReviseCaption:output_type -> white.content.v1.ItemDetail
+	24,  // 179: white.content.v1.ItemService.AddItemComment:output_type -> white.content.v1.ItemComment
+	26,  // 180: white.content.v1.ItemService.ScheduleItem:output_type -> white.content.v1.ItemDetail
+	26,  // 181: white.content.v1.ItemService.SyncItemStatus:output_type -> white.content.v1.ItemDetail
+	37,  // 182: white.content.v1.DesignService.ListSizePresets:output_type -> white.content.v1.ListSizePresetsResponse
+	43,  // 183: white.content.v1.DesignService.ListDesignTasks:output_type -> white.content.v1.ListDesignTasksResponse
+	41,  // 184: white.content.v1.DesignService.CreateDesignTask:output_type -> white.content.v1.DesignTaskDetail
+	41,  // 185: white.content.v1.DesignService.GetDesignTask:output_type -> white.content.v1.DesignTaskDetail
+	41,  // 186: white.content.v1.DesignService.UpdateDesignTask:output_type -> white.content.v1.DesignTaskDetail
+	41,  // 187: white.content.v1.DesignService.UploadDesignFiles:output_type -> white.content.v1.DesignTaskDetail
+	41,  // 188: white.content.v1.DesignService.ReviewDesign:output_type -> white.content.v1.DesignTaskDetail
+	6,   // 189: white.content.v1.DesignService.DownloadDesignFile:output_type -> white.content.v1.FileBytes
+	55,  // 190: white.content.v1.AssetService.ListAssetFolders:output_type -> white.content.v1.ListAssetFoldersResponse
+	51,  // 191: white.content.v1.AssetService.CreateAssetFolder:output_type -> white.content.v1.AssetFolder
+	51,  // 192: white.content.v1.AssetService.RenameAssetFolder:output_type -> white.content.v1.AssetFolder
+	94,  // 193: white.content.v1.AssetService.DeleteAssetFolder:output_type -> google.protobuf.Empty
+	60,  // 194: white.content.v1.AssetService.SearchAssets:output_type -> white.content.v1.SearchAssetsResponse
+	54,  // 195: white.content.v1.AssetService.CreateAsset:output_type -> white.content.v1.AssetDetail
+	54,  // 196: white.content.v1.AssetService.GetAsset:output_type -> white.content.v1.AssetDetail
+	54,  // 197: white.content.v1.AssetService.UpdateAsset:output_type -> white.content.v1.AssetDetail
+	54,  // 198: white.content.v1.AssetService.UploadAssetVersion:output_type -> white.content.v1.AssetDetail
+	94,  // 199: white.content.v1.AssetService.DeleteAsset:output_type -> google.protobuf.Empty
+	6,   // 200: white.content.v1.AssetService.DownloadAsset:output_type -> white.content.v1.FileBytes
+	72,  // 201: white.content.v1.ReportService.ListReports:output_type -> white.content.v1.ListReportsResponse
+	71,  // 202: white.content.v1.ReportService.GenerateReport:output_type -> white.content.v1.ContentReport
+	71,  // 203: white.content.v1.ReportService.GetReport:output_type -> white.content.v1.ContentReport
+	6,   // 204: white.content.v1.ReportService.DownloadReportPdf:output_type -> white.content.v1.FileBytes
+	71,  // 205: white.content.v1.ReportService.UpdateReportSummary:output_type -> white.content.v1.ContentReport
+	85,  // 206: white.content.v1.ReportService.GetDashboard:output_type -> white.content.v1.ContentDashboard
+	89,  // 207: white.content.v1.PortalService.GetContentReview:output_type -> white.content.v1.ContentReview
+	94,  // 208: white.content.v1.PortalService.DecideContent:output_type -> google.protobuf.Empty
+	6,   // 209: white.content.v1.PortalService.GetPortalFile:output_type -> white.content.v1.FileBytes
+	162, // [162:210] is the sub-list for method output_type
+	114, // [114:162] is the sub-list for method input_type
 	114, // [114:114] is the sub-list for extension type_name
 	114, // [114:114] is the sub-list for extension extendee
 	0,   // [0:114] is the sub-list for field type_name
@@ -8755,16 +8878,16 @@ func file_white_content_v1_content_proto_init() {
 	file_white_content_v1_content_proto_msgTypes[45].OneofWrappers = []any{}
 	file_white_content_v1_content_proto_msgTypes[46].OneofWrappers = []any{}
 	file_white_content_v1_content_proto_msgTypes[47].OneofWrappers = []any{}
-	file_white_content_v1_content_proto_msgTypes[63].OneofWrappers = []any{}
 	file_white_content_v1_content_proto_msgTypes[64].OneofWrappers = []any{}
-	file_white_content_v1_content_proto_msgTypes[75].OneofWrappers = []any{}
+	file_white_content_v1_content_proto_msgTypes[65].OneofWrappers = []any{}
+	file_white_content_v1_content_proto_msgTypes[76].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_white_content_v1_content_proto_rawDesc), len(file_white_content_v1_content_proto_rawDesc)),
 			NumEnums:      6,
-			NumMessages:   85,
+			NumMessages:   86,
 			NumExtensions: 0,
 			NumServices:   6,
 		},

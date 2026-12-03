@@ -55,15 +55,48 @@ export const ts = {
   publishReady: "Publikasi Instagram & Facebook siap dikirim sungguhan.",
   publishNotReady: "Publikasi masih berjalan lewat simulasi sampai izin publikasi disetujui dan aplikasi Live.",
   reviewSaved: "Checklist diperbarui.",
-  tiktokTitle: "TikTok",
+  tiktokTitle: "TikTok (publikasi)",
   tiktokDesc:
-    "Analitik TikTok memakai data demo. Publikasi ke TikTok belum tersedia — butuh persetujuan TikTok Content Posting API; menu komposer tetap menerima akun TikTok tetapi pengiriman akan ditolak dengan pesan jelas.",
+    "Aplikasi TikTok for Developers dengan Login Kit dan Content Posting API, untuk menerbitkan post dari composer ke akun TikTok klien.",
+  tiktokClientKey: "Client key",
+  tiktokClientSecret: "Client secret",
+  tiktokWhere:
+    "developers.tiktok.com → Manage apps → aplikasi Anda. Aktifkan Login Kit dan Content Posting API (Direct Post), scope user.info.basic, video.publish, video.upload.",
+  tiktokRedirectHint: "Daftarkan sebagai Redirect URI di Login Kit aplikasi TikTok.",
 
   // Google
   googleClientId: "Client ID",
   googleClientSecret: "Client Secret",
   googleWhere: "Google Cloud Console → APIs & Services → Credentials → OAuth 2.0 Client (Web). Aktifkan Search Console API dan Google Analytics Data API.",
   googleRedirectHint: "Tambahkan ke Authorized redirect URIs pada OAuth client.",
+
+  // Iklan (Google Ads, TikTok Ads, Shopee Ads)
+  googleAdsTitle: "Google Ads",
+  googleAdsDesc:
+    "Developer token dari akun manajer (MCC) agency. Login klien memakai OAuth client Google dari langkah sebelumnya.",
+  googleAdsToken: "Developer token",
+  googleAdsLogin: "Login customer ID (akun MCC)",
+  googleAdsWhere:
+    "Google Ads → Tools → API Center. Token baru berstatus Test Account; ajukan Basic Access agar bisa membaca akun klien.",
+  googleAdsRedirectHint:
+    "Tambahkan ke Authorized redirect URIs pada OAuth client Google yang sama dengan langkah Google.",
+  tiktokAdsTitle: "TikTok Ads",
+  tiktokAdsDesc: "Aplikasi TikTok for Business (Marketing API), termasuk campaign GMV Max untuk TikTok Shop dan Tokopedia.",
+  tiktokAdsAppId: "App ID",
+  tiktokAdsSecret: "Secret",
+  tiktokAdsWhere: "business-api.tiktok.com → My Apps → aplikasi Anda → Basic Information. Aplikasi baru perlu disetujui TikTok.",
+  tiktokAdsRedirectHint: "Isi sebagai Advertiser redirect URL di pengaturan aplikasi TikTok.",
+  shopeeTitle: "Shopee Ads",
+  shopeeDesc: "Aplikasi Shopee Open Platform untuk membaca iklan toko klien. Data Shopee hanya sampai level campaign.",
+  shopeePartnerId: "Partner ID",
+  shopeePartnerKey: "Partner key",
+  shopeeRegion: "Region API",
+  shopeeWhere: "open.shopee.com → App Management → aplikasi Anda. Pakai Live Partner ID dan key, bukan Test, setelah aplikasi disetujui.",
+  shopeeRedirectHint: "Daftarkan domain ini sebagai Redirect URL Domain di aplikasi Shopee.",
+  notVerifiable: "Kunci ini belum bisa diuji dari sini.",
+  labelGoogleAds: "Google Ads",
+  labelTiktokAds: "TikTok Ads",
+  labelShopee: "Shopee Ads",
 
   // DataForSEO
   dfsLogin: "Login (email akun)",
@@ -122,7 +155,7 @@ export const ts = {
   labelApify: "Apify",
   apifyMode: "SERP + data publik social",
   labelTiktok: "TikTok",
-  tiktokMode: "Analitik demo · publikasi belum tersedia",
+  tiktokMode: (real: boolean) => (real ? "Publikasi nyata (privasi Hanya saya sampai lolos audit)" : "Publikasi simulasi"),
   publishMode: (ready: boolean) => (ready ? "Publikasi nyata" : "Publikasi simulasi"),
   finished: "Setup ditandai selesai.",
 } as const;

@@ -50,6 +50,7 @@ describe("in-app guide", () => {
       "/clients/kopi-nusantara/seo/backlinks",
       "/clients/kopi-nusantara/seo/competitors",
       "/clients/kopi-nusantara/ads",
+      "/clients/kopi-nusantara/ads/audit",
       "/clients/kopi-nusantara/reports",
       "/clients/kopi-nusantara/settings",
       "/admin/users",
@@ -92,5 +93,16 @@ describe("in-app guide", () => {
     expect(guideTrackForPath("/erpnext")).toBe("marketing");
     expect(guideSectionForPath("/clients/x/content/board")).toBe("konten");
     expect(guideHref("ads")).toBe("/panduan#ads");
+  });
+});
+
+describe("guide — ad channels", () => {
+  it("explains the three new ad integrations in the setup section", () => {
+    const section = getGuideSection("integrasi");
+    const terms = section!.blocks.flatMap((b) => (b.kind === "defs" ? b.items.map((i) => i.term) : []));
+    expect(terms.some((t) => t.startsWith("Google Ads"))).toBe(true);
+    expect(terms.some((t) => t.startsWith("TikTok Ads"))).toBe(true);
+    expect(terms.some((t) => t.startsWith("Shopee Ads"))).toBe(true);
+    expect(guideSectionForPath("/setup?step=iklan")).toBe("integrasi");
   });
 });

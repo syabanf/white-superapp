@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import { Bot, Globe, Music2, Sparkles } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { StatusBadge } from "@/components/dashboard/status-badge";
+import { Bot, Globe, Megaphone, ShoppingBag, Sparkles } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { WizardShell } from "@/features/clients/components/wizard/wizard-shell";
 import { PlatformIcon } from "@/features/social/components/platform-icon";
@@ -14,6 +13,7 @@ import { StepDone } from "@/features/setup/components/step-done";
 import { getSetupOverview } from "@/features/setup/queries";
 import { SETUP_META, SETUP_STEPS, resolveSetupStep, setupHref } from "@/features/setup/steps";
 import { ts } from "@/features/setup/strings";
+import { SHOPEE_REGIONS, SHOPEE_REGION_KEYS } from "@/lib/providers/shopee-ads/request";
 import { requireAdmin } from "@/lib/rbac";
 
 export const metadata: Metadata = { title: ts.title };
@@ -54,19 +54,20 @@ export default async function SetupPage(props: PageProps<"/setup">) {
                 redirectUri={`${appUrl}/api/connections/meta/callback`}
               />
               <MetaReviewChecklist initial={overview.metaReview} />
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2 text-sm font-semibold">
-                    <Music2 className="size-4 text-muted-foreground" /> {ts.tiktokTitle}
-                    <StatusBadge kind="neutral">{ts.modeDemo}</StatusBadge>
-                  </CardTitle>
-                  <CardDescription className="text-xs">{ts.tiktokDesc}</CardDescription>
-                </CardHeader>
-                <CardContent className="text-xs text-muted-foreground">
-                  <PlatformIcon platform="TIKTOK" className="mr-1.5 inline size-3.5" />
-                  {ts.tiktokMode}
-                </CardContent>
-              </Card>
+              <CredentialCard
+                integration="TIKTOK"
+                status={statuses.TIKTOK}
+                icon={<PlatformIcon platform="TIKTOK" className="size-4" />}
+                labels={{
+                  title: ts.tiktokTitle,
+                  description: ts.tiktokDesc,
+                  publicLabel: ts.tiktokClientKey,
+                  secretLabel: ts.tiktokClientSecret,
+                  publicPlaceholder: "aw1b2c3d4e5f6g7h",
+                  where: `${ts.tiktokWhere} ${ts.tiktokRedirectHint}`,
+                }}
+                redirectUri={`${appUrl}/api/connections/tiktok/callback`}
+              />
             </>
           ) : null}
 
@@ -85,6 +86,62 @@ export default async function SetupPage(props: PageProps<"/setup">) {
               }}
               redirectUri={`${appUrl}/api/connections/google/callback`}
             />
+          ) : null}
+
+          {step === "iklan" ? (
+            <>
+              <CredentialCard
+                integration="GOOGLE_ADS"
+                status={statuses.GOOGLE_ADS}
+                icon={<Megaphone className="size-4 text-muted-foreground" />}
+                labels={{
+                  title: ts.googleAdsTitle,
+                  description: ts.googleAdsDesc,
+                  publicLabel: ts.googleAdsLogin,
+                  secretLabel: ts.googleAdsToken,
+                  publicPlaceholder: "123-456-7890",
+                  where: `${ts.googleAdsWhere} ${ts.googleAdsRedirectHint}`,
+                  publicOptional: true,
+                }}
+                redirectUri={`${appUrl}/api/connections/google-ads/callback`}
+              />
+              <CredentialCard
+                integration="TIKTOK_ADS"
+                status={statuses.TIKTOK_ADS}
+                icon={<PlatformIcon platform="TIKTOK" className="size-4" />}
+                labels={{
+                  title: ts.tiktokAdsTitle,
+                  description: ts.tiktokAdsDesc,
+                  publicLabel: ts.tiktokAdsAppId,
+                  secretLabel: ts.tiktokAdsSecret,
+                  publicPlaceholder: "7123456789012345678",
+                  where: `${ts.tiktokAdsWhere} ${ts.tiktokAdsRedirectHint}`,
+                }}
+                redirectUri={`${appUrl}/api/connections/tiktok-ads/callback`}
+              />
+              <CredentialCard
+                integration="SHOPEE"
+                status={statuses.SHOPEE}
+                icon={<ShoppingBag className="size-4 text-muted-foreground" />}
+                labels={{
+                  title: ts.shopeeTitle,
+                  description: ts.shopeeDesc,
+                  publicLabel: ts.shopeePartnerId,
+                  secretLabel: ts.shopeePartnerKey,
+                  publicPlaceholder: "2001234",
+                  where: `${ts.shopeeWhere} ${ts.shopeeRedirectHint}`,
+                }}
+                redirectUri={`${appUrl}/api/connections/shopee/callback`}
+                extraFields={[
+                  {
+                    key: "region",
+                    label: ts.shopeeRegion,
+                    defaultValue: "global",
+                    options: SHOPEE_REGION_KEYS.map((k) => ({ value: k, label: SHOPEE_REGIONS[k].label })),
+                  },
+                ]}
+              />
+            </>
           ) : null}
 
           {step === "seo-data" ? (

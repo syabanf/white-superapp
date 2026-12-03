@@ -9,6 +9,8 @@ import {
   captionFor,
   countHashtags,
   defaultUtm,
+  MAX_MEDIA_ANY,
+  maxMediaFor,
   parseUtm,
   PLATFORM_LIMITS,
   resolvePostOutcome,
@@ -61,13 +63,36 @@ describe("validatePost", () => {
     expect(ig([img, vid]).issues.map((i) => i.message)).toContain(V.igCarouselVideo);
     expect(ig(Array(11).fill(img)).ok).toBe(false);
   });
-  it("TikTok requires exactly one video; Facebook may be text-only", () => {
-    const tt = (media: { kind: "IMAGE" | "VIDEO" }[]) => validatePost({ body: "x", targets: [{ platform: "TIKTOK" }], media }, { now: NOW });
+  it("TikTok takes one video or 1-35 photos; Facebook may be text-only", () => {
+    const tt = (media: { kind: "IMAGE" | "VIDEO" }[]) =>
+      validatePost({ body: "x", targets: [{ platform: "TIKTOK" }], media, tiktok: { privacyLevel: "SELF_ONLY" } }, { now: NOW });
     expect(tt([vid]).ok).toBe(true);
-    expect(tt([img]).issues[0]!.message).toBe(V.tiktokOneVideo);
+    expect(tt([img]).ok).toBe(true);
+    expect(tt([img, img, img]).ok).toBe(true);
+    expect(tt([img, vid]).issues[0]!.message).toBe(V.tiktokMedia);
     expect(tt([vid, vid]).ok).toBe(false);
+    expect(tt(Array(36).fill(img)).ok).toBe(false);
     expect(validatePost({ body: "teks saja", targets: [{ platform: "FACEBOOK" }], media: [] }, { now: NOW }).ok).toBe(true);
     expect(validatePost({ body: "", targets: [{ platform: "FACEBOOK" }], media: [] }, { now: NOW }).issues[0]!.message).toBe(V.emptyPost);
+  });
+  it("caps media per platform: IG and FB 10, TikTok photos 35", () => {
+    const pics = (n: number) => Array(n).fill(img) as { kind: "IMAGE" }[];
+    const draft = (platforms: ("INSTAGRAM" | "FACEBOOK" | "TIKTOK")[], n: number) =>
+      validatePost({ body: "x", targets: platforms.map((platform) => ({ platform })), media: pics(n) }, { level: "draft", now: NOW });
+    expect(MAX_MEDIA_ANY).toBe(35);
+    expect(maxMediaFor([])).toBe(10);
+    expect(maxMediaFor(["INSTAGRAM", "FACEBOOK"])).toBe(10);
+    expect(maxMediaFor(["INSTAGRAM", "TIKTOK"])).toBe(35);
+    expect(draft(["TIKTOK"], 35).ok).toBe(true);
+    expect(draft(["TIKTOK"], 36).issues.map((i) => i.message)).toContain(V.tooManyMedia(35));
+    expect(draft(["INSTAGRAM"], 11).issues.map((i) => i.message)).toContain(V.tooManyMedia(10));
+    expect(draft(["FACEBOOK"], 11).issues.map((i) => i.message)).toContain(V.tooManyMedia(10));
+    // IG keeps its cap even when TikTok shares the post.
+    const mixed = draft(["INSTAGRAM", "TIKTOK"], 20);
+    expect(mixed.issues.filter((i) => i.scope === "INSTAGRAM").map((i) => i.message)).toContain(V.tooManyMedia(10));
+    expect(mixed.issues.filter((i) => i.scope === "TIKTOK")).toHaveLength(0);
+    expect(draft([], 11).issues.map((i) => i.message)).toContain(V.tooManyMedia(10));
+    expect(draft([], 10).ok).toBe(true);
   });
   it("enforces caption and hashtag limits per platform, honouring overrides", () => {
     const long = "a".repeat(PLATFORM_LIMITS.INSTAGRAM.caption + 1);

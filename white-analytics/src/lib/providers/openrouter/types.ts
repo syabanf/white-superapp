@@ -59,12 +59,27 @@ export type InsightSeoData = {
 };
 
 export type InsightCampaign = {
+  /** ads channel; absent in older payloads */
+  platform?: string;
   name: string;
   objective: string;
   spend: number;
   results: number;
   resultType: string | null;
   cpr: number;
+};
+
+/** One ads channel in the period (META, GOOGLE, TIKTOK, SHOPEE). */
+export type InsightAdsChannel = {
+  platform: string;
+  spend: number;
+  /** conversion results only */
+  results: number;
+  /** null when the channel has no conversion results */
+  cpr: number | null;
+  roas: number | null;
+  /** percent of total ad spend, 0–100 */
+  share: number;
 };
 
 export type InsightAdsData = {
@@ -78,6 +93,8 @@ export type InsightAdsData = {
   ctr: number;
   cpm: number;
   roas: number | null;
+  /** per channel, biggest spend first; absent in payloads stored before multi-channel */
+  byPlatform?: InsightAdsChannel[];
   campaigns: InsightCampaign[];
 };
 
@@ -96,6 +113,31 @@ export type GenerateInsightInput = {
   data: InsightPayload;
 };
 
+/** ADS_AUDIT: one audit finding as sent to the AI review (no ids, no PII). */
+export type AuditReviewFinding = {
+  platform: string;
+  category: string;
+  severity: "INFO" | "WARNING" | "CRITICAL";
+  rule: string;
+  entity: string;
+  message: string;
+  recommendation: string;
+  /** avoidable spend in account currency */
+  estSaving: number;
+  /** review status: OPEN | ACCEPTED (DISMISSED/DONE are left out by the caller) */
+  status: string;
+};
+
+export type AuditReviewInput = {
+  clientName: string;
+  currency: string;
+  /** 0–100 */
+  score: number;
+  /** ISO dates YYYY-MM-DD */
+  window: { from: string; to: string };
+  findings: AuditReviewFinding[];
+};
+
 export type InsightProvider = {
   /** provider id for logging */
   id: string;
@@ -103,4 +145,6 @@ export type InsightProvider = {
   model: string;
   /** Returns a markdown string (headings + lists + **bold**), never HTML. */
   generateInsight(input: GenerateInsightInput): Promise<string>;
+  /** ADS_AUDIT: markdown with "## Ringkasan audit" and "## 5 aksi prioritas" (1.–5.). */
+  generateAuditReview(input: AuditReviewInput): Promise<string>;
 };

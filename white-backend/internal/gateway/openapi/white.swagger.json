@@ -5005,6 +5005,46 @@
         ]
       }
     },
+    "/v1/content/clients/{clientId}/reports/{reportId}/summary": {
+      "patch": {
+        "summary": "Replaces the summary with hand-written markdown and marks it edited, so\nGenerateReport keeps it unless called with force. MANAGER or ADMIN.",
+        "operationId": "ReportService_UpdateReportSummary",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ContentReport"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "clientId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "reportId",
+            "description": "The report to edit. When empty, month picks the report instead.",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ReportServiceUpdateReportSummaryBody"
+            }
+          }
+        ],
+        "tags": [
+          "ReportService"
+        ]
+      }
+    },
     "/v1/content/dashboard/clients/{clientId}": {
       "get": {
         "summary": "Content overview analytics for a window and its comparison window:\nproduction, calendar, engagement, design and asset numbers. VIEWER\nmembers may read.",
@@ -15353,7 +15393,11 @@
               "DATAFORSEO",
               "APIFY",
               "OPENROUTER",
-              "RESEND"
+              "RESEND",
+              "GOOGLE_ADS",
+              "TIKTOK_ADS",
+              "SHOPEE",
+              "TIKTOK"
             ]
           }
         ],
@@ -15384,7 +15428,11 @@
               "DATAFORSEO",
               "APIFY",
               "OPENROUTER",
-              "RESEND"
+              "RESEND",
+              "GOOGLE_ADS",
+              "TIKTOK_ADS",
+              "SHOPEE",
+              "TIKTOK"
             ]
           },
           {
@@ -27791,6 +27839,10 @@
         "month": {
           "type": "string",
           "title": "YYYY-MM"
+        },
+        "force": {
+          "type": "boolean",
+          "description": "Overwrite a hand-edited summary with a new AI summary. Without it an\nedited summary is kept and only the numbers are recomputed."
         }
       }
     },
@@ -27803,6 +27855,19 @@
             "type": "object",
             "$ref": "#/definitions/v1BudgetEntry"
           }
+        }
+      }
+    },
+    "ReportServiceUpdateReportSummaryBody": {
+      "type": "object",
+      "properties": {
+        "month": {
+          "type": "string",
+          "description": "YYYY-MM, used only when report_id is empty."
+        },
+        "summary": {
+          "type": "string",
+          "description": "Markdown, 1 to 20000 characters."
         }
       }
     },
@@ -32564,9 +32629,14 @@
       "enum": [
         "CONNECTION_PROVIDER_UNSPECIFIED",
         "META",
-        "GOOGLE"
+        "GOOGLE",
+        "GOOGLE_ADS",
+        "TIKTOK_ADS",
+        "SHOPEE",
+        "TIKTOK_POSTING"
       ],
-      "default": "CONNECTION_PROVIDER_UNSPECIFIED"
+      "default": "CONNECTION_PROVIDER_UNSPECIFIED",
+      "description": " - TIKTOK_POSTING: TikTok Login Kit / Content Posting app; stored as \"TIKTOK\". Proto enum\nvalues share the package scope and SocialPlatform already has TIKTOK."
     },
     "v1Contact": {
       "type": "object",
@@ -32801,6 +32871,17 @@
         "updatedAt": {
           "type": "string",
           "format": "date-time"
+        },
+        "summaryEdited": {
+          "type": "boolean",
+          "description": "The summary was edited by hand."
+        },
+        "summaryKept": {
+          "type": "boolean",
+          "description": "Set only on GenerateReport responses: the edited summary was kept and\nonly the numbers were recomputed."
+        },
+        "updatedBy": {
+          "type": "string"
         }
       }
     },
@@ -39604,10 +39685,14 @@
         "DATAFORSEO",
         "APIFY",
         "OPENROUTER",
-        "RESEND"
+        "RESEND",
+        "GOOGLE_ADS",
+        "TIKTOK_ADS",
+        "SHOPEE",
+        "TIKTOK"
       ],
       "default": "INTEGRATION_KEY_UNSPECIFIED",
-      "description": " - RESEND: Email. public_id is the From address, e.g. \"Mixist <billing@mixist.id>\"."
+      "description": " - RESEND: Email. public_id is the From address, e.g. \"Mixist <billing@mixist.id>\".\n - GOOGLE_ADS: Env: GOOGLE_ADS_DEVELOPER_TOKEN (secret), GOOGLE_ADS_LOGIN_CUSTOMER_ID (optional).\n - TIKTOK_ADS: Env: TIKTOK_ADS_APP_ID, TIKTOK_ADS_APP_SECRET.\n - SHOPEE: Env: SHOPEE_PARTNER_ID, SHOPEE_PARTNER_KEY.\n - TIKTOK: Content Posting app. Env: TIKTOK_CLIENT_KEY, TIKTOK_CLIENT_SECRET."
     },
     "v1IntegrationStatus": {
       "type": "object",

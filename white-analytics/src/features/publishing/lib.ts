@@ -22,8 +22,20 @@ export type PlatformLimit = {
 export const PLATFORM_LIMITS: Record<Platform, PlatformLimit> = {
   INSTAGRAM: { caption: 2200, hashtags: 30, media: { min: 1, max: 10 }, videoOnly: false },
   FACEBOOK: { caption: 63206, hashtags: null, media: { min: 0, max: 10 }, videoOnly: false },
-  TIKTOK: { caption: 2200, hashtags: null, media: { min: 1, max: 1 }, videoOnly: true },
+  // One video, or a photo post of up to 35 images (Content Posting API).
+  TIKTOK: { caption: 2200, hashtags: null, media: { min: 1, max: 35 }, videoOnly: false },
 };
+
+/** Media cap for a post without targets yet (same as Instagram/Facebook). */
+export const MAX_MEDIA_DEFAULT = 10;
+/** Hard cap across platforms: a TikTok photo post takes up to 35 images. */
+export const MAX_MEDIA_ANY = Math.max(...PLATFORMS.map((pl) => PLATFORM_LIMITS[pl].media.max));
+
+/** How many media the composer may attach: the largest cap among the chosen platforms. */
+export function maxMediaFor(platforms: readonly Platform[]): number {
+  if (platforms.length === 0) return MAX_MEDIA_DEFAULT;
+  return Math.max(...platforms.map((pl) => PLATFORM_LIMITS[pl].media.max));
+}
 
 export const MIN_SCHEDULE_LEAD_MS = 5 * 60 * 1000;
 export const MAX_PUBLISH_ATTEMPTS = 3;
@@ -54,6 +66,8 @@ export type PostDraftInput = {
   scheduledAt?: Date | null;
   linkUrl?: string | null;
   firstComment?: string | null;
+  /** TikTok settings from the composer; a full check needs a privacy level when TikTok is a target. */
+  tiktok?: { privacyLevel: string | null } | null;
 };
 
 export type ValidateOptions = {
@@ -75,7 +89,8 @@ export const V = {
   igNeedsMedia: "Instagram membutuhkan minimal satu gambar atau video.",
   igCarousel: "Carousel Instagram berisi 2–10 gambar.",
   igCarouselVideo: "Carousel Instagram hanya boleh berisi gambar.",
-  tiktokOneVideo: "TikTok membutuhkan tepat satu video.",
+  tiktokMedia: "TikTok membutuhkan satu video, atau 1 sampai 35 foto tanpa video.",
+  tiktokPrivacy: "Pilih siapa yang bisa melihat post TikTok.",
   fbOneVideo: "Facebook hanya menerima satu video per post.",
   tooManyMedia: (max: number) => `Maksimal ${max} media.`,
   firstCommentTooLong: "Komentar pertama melebihi 2.200 karakter.",
@@ -108,7 +123,9 @@ function validatePlatform(platform: Platform, caption: string, media: { kind: Me
       if (videos > 0) out.push({ scope: platform, field: "media", message: V.igCarouselVideo });
     }
   } else if (platform === "TIKTOK") {
-    if (media.length !== 1 || videos !== 1) out.push({ scope: platform, field: "media", message: V.tiktokOneVideo });
+    const okVideo = videos === 1 && media.length === 1;
+    const okPhotos = videos === 0 && media.length >= 1 && media.length <= PLATFORM_LIMITS.TIKTOK.media.max;
+    if (!okVideo && !okPhotos) out.push({ scope: platform, field: "media", message: V.tiktokMedia });
   } else if (platform === "FACEBOOK") {
     if (videos > 0 && media.length > 1) out.push({ scope: platform, field: "media", message: V.fbOneVideo });
   }
@@ -136,6 +153,14 @@ export function validatePost(input: PostDraftInput, opts: ValidateOptions = {}):
     else if (input.scheduledAt.getTime() < now.getTime() + MIN_SCHEDULE_LEAD_MS) {
       issues.push({ scope: "post", field: "scheduledAt", message: V.scheduleTooSoon });
     }
+  }
+
+  // Per-platform caps run below; without targets the default cap applies.
+  if (input.targets.length === 0 && input.media.length > MAX_MEDIA_DEFAULT) {
+    issues.push({ scope: "post", field: "media", message: V.tooManyMedia(MAX_MEDIA_DEFAULT) });
+  }
+  if (full && input.targets.some((t) => t.platform === "TIKTOK") && !input.tiktok?.privacyLevel) {
+    issues.push({ scope: "TIKTOK", field: "tiktok", message: V.tiktokPrivacy });
   }
 
   const seen = new Set<string>();

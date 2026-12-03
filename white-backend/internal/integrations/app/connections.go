@@ -8,6 +8,7 @@ import (
 
 	"github.com/syabanf/white-superapp/white-backend/internal/integrations/adapter/providers/googleoauth"
 	"github.com/syabanf/white-superapp/white-backend/internal/integrations/adapter/providers/metaoauth"
+	"github.com/syabanf/white-superapp/white-backend/internal/integrations/adapter/providers/tiktokoauth"
 	"github.com/syabanf/white-superapp/white-backend/internal/integrations/domain"
 	"github.com/syabanf/white-superapp/white-backend/pkg/apperr"
 	"github.com/syabanf/white-superapp/white-backend/pkg/clock"
@@ -41,6 +42,11 @@ type GoogleOAuth interface {
 	Refresh(ctx context.Context, clientID, clientSecret, refreshToken string) (*googleoauth.Refreshed, error)
 }
 
+// TikTokOAuth refreshes Login Kit tokens; the code exchange runs in Next.js.
+type TikTokOAuth interface {
+	Refresh(ctx context.Context, clientKey, clientSecret, refreshToken string) (*tiktokoauth.Refreshed, error)
+}
+
 type MetaOAuth interface {
 	ExchangeCode(ctx context.Context, appID, appSecret, redirectURI, code string) (*metaoauth.Token, error)
 	ExchangeLongLived(ctx context.Context, appID, appSecret, accessToken string) (*metaoauth.Token, error)
@@ -54,6 +60,8 @@ type ConnectionsDeps struct {
 	Access AccessChecker
 	Google GoogleOAuth
 	Meta   MetaOAuth
+	// TikTok may be nil; TikTok tokens then expire without a refresh.
+	TikTok TikTokOAuth
 	Bus    events.Publisher
 	Clock  clock.Clock
 	// StateSecret signs the OAuth state (AUTH_SECRET).
@@ -133,11 +141,25 @@ func (s *Connections) Simulate(ctx context.Context, userID, clientID string, pro
 	}, false)
 }
 
+// Scopes the Next.js app requests for the providers it connects.
+var (
+	googleAdsScopes = []string{"https://www.googleapis.com/auth/adwords"}
+	tiktokScopes    = []string{"user.info.basic", "video.publish", "video.upload"}
+)
+
 func scopesFor(p domain.Provider) []string {
-	if p == domain.ProviderMeta {
+	switch p {
+	case domain.ProviderMeta:
 		return append([]string(nil), meta.Scopes...)
+	case domain.ProviderGoogle:
+		return append([]string(nil), google.Scopes...)
+	case domain.ProviderGoogleAds:
+		return append([]string(nil), googleAdsScopes...)
+	case domain.ProviderTikTok:
+		return append([]string(nil), tiktokScopes...)
 	}
-	return append([]string(nil), google.Scopes...)
+	// TikTok Ads and Shopee grant permissions per app, not per scope.
+	return []string{}
 }
 
 // ─── OAuth ───────────────────────────────────────────────────
@@ -165,7 +187,7 @@ func callbackURL(base string, p domain.Provider) string {
 }
 
 func (s *Connections) StartOAuth(ctx context.Context, userID, clientID string, provider domain.Provider, appBaseURL string) (*OAuthStart, error) {
-	if !provider.Valid() {
+	if !provider.OAuthHere() {
 		return nil, apperr.New(apperr.Validation, "")
 	}
 	acc, err := s.manage(ctx, userID, clientID, "")
@@ -216,7 +238,7 @@ type OAuthResult struct {
 func (s *Connections) CompleteOAuth(ctx context.Context, in CompleteOAuthInput) (*OAuthResult, error) {
 	base := s.baseURL(in.AppBaseURL)
 	missing := &OAuthResult{RedirectURL: base + "/clients?missing=1"}
-	if !in.Provider.Valid() {
+	if !in.Provider.OAuthHere() {
 		return missing, nil
 	}
 	st := domain.VerifyOAuthState(in.State, s.d.StateSecret, s.d.Clock.Now())
@@ -340,8 +362,8 @@ type AccessToken struct {
 	Token        string
 }
 
-// AccessToken returns the decrypted token, refreshing Google tokens that
-// expire within RefreshSkew. NOT_FOUND when the provider app is not
+// AccessToken returns the decrypted token, refreshing Google and TikTok
+// tokens that expire within RefreshSkew. NOT_FOUND when the provider app is not
 // configured or the row is missing; TOKEN_EXPIRED when it cannot be refreshed.
 func (s *Connections) AccessToken(ctx context.Context, connectionID string) (*AccessToken, error) {
 	if connectionID == "" {
@@ -368,25 +390,62 @@ func (s *Connections) AccessToken(ctx context.Context, connectionID string) (*Ac
 		}
 		return &AccessToken{ConnectionID: c.ID, Provider: c.Provider, Token: token}, nil
 	}
-	if c.Provider == domain.ProviderGoogle && c.RefreshTokenEnc != nil {
-		refresh, err := s.d.Cipher.Decrypt(*c.RefreshTokenEnc)
-		if err != nil {
-			return nil, err
+	if c.RefreshTokenEnc != nil {
+		switch {
+		case c.Provider == domain.ProviderGoogle:
+			return s.refreshGoogle(ctx, c, creds)
+		case c.Provider == domain.ProviderTikTok && s.d.TikTok != nil:
+			return s.refreshTikTok(ctx, c, creds)
 		}
-		fresh, err := s.d.Google.Refresh(ctx, creds.PublicID, creds.Secret, refresh)
-		if err != nil {
-			return nil, err
-		}
-		enc, err := s.d.Cipher.Encrypt(fresh.AccessToken)
-		if err != nil {
-			return nil, err
-		}
-		if err := s.d.Store.UpdateAccessToken(ctx, c.ID, enc, s.expiry(fresh.ExpiresIn)); err != nil {
-			return nil, err
-		}
-		return &AccessToken{ConnectionID: c.ID, Provider: c.Provider, Token: fresh.AccessToken}, nil
 	}
 	return nil, apperr.FromProvider(strings.ToLower(string(c.Provider)), apperr.TokenExpired, msgTokenExpired, nil)
+}
+
+func (s *Connections) refreshGoogle(ctx context.Context, c *domain.Connection, creds domain.ProviderCredentials) (*AccessToken, error) {
+	refresh, err := s.d.Cipher.Decrypt(*c.RefreshTokenEnc)
+	if err != nil {
+		return nil, err
+	}
+	fresh, err := s.d.Google.Refresh(ctx, creds.PublicID, creds.Secret, refresh)
+	if err != nil {
+		return nil, err
+	}
+	enc, err := s.d.Cipher.Encrypt(fresh.AccessToken)
+	if err != nil {
+		return nil, err
+	}
+	if err := s.d.Store.UpdateAccessToken(ctx, c.ID, enc, nil, s.expiry(fresh.ExpiresIn)); err != nil {
+		return nil, err
+	}
+	return &AccessToken{ConnectionID: c.ID, Provider: c.Provider, Token: fresh.AccessToken}, nil
+}
+
+// refreshTikTok stores the new access token and the rotated refresh token.
+func (s *Connections) refreshTikTok(ctx context.Context, c *domain.Connection, creds domain.ProviderCredentials) (*AccessToken, error) {
+	refresh, err := s.d.Cipher.Decrypt(*c.RefreshTokenEnc)
+	if err != nil {
+		return nil, err
+	}
+	fresh, err := s.d.TikTok.Refresh(ctx, creds.PublicID, creds.Secret, refresh)
+	if err != nil {
+		return nil, err
+	}
+	enc, err := s.d.Cipher.Encrypt(fresh.AccessToken)
+	if err != nil {
+		return nil, err
+	}
+	var refreshEnc *string
+	if fresh.RefreshToken != "" {
+		e, err := s.d.Cipher.Encrypt(fresh.RefreshToken)
+		if err != nil {
+			return nil, err
+		}
+		refreshEnc = &e
+	}
+	if err := s.d.Store.UpdateAccessToken(ctx, c.ID, enc, refreshEnc, s.expiry(fresh.ExpiresIn)); err != nil {
+		return nil, err
+	}
+	return &AccessToken{ConnectionID: c.ID, Provider: c.Provider, Token: fresh.AccessToken}, nil
 }
 
 // Find returns the first connection of a provider for a client, if any.

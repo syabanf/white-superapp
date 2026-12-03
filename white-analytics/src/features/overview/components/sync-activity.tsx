@@ -16,7 +16,9 @@ const KIND_LABEL: Record<string, string> = {
   ADS_INSIGHTS: "Meta Ads",
   ADS_CSV_IMPORT: "Impor CSV Ads",
   ADS_ANOMALY: "Deteksi anomali iklan",
+  ADS_AUDIT: "Audit campaign iklan",
   ADS_AUTO_INSIGHT: "Analisa AI iklan mingguan",
+  AUTO_INSIGHT: "Analisa otomatis",
   REPORT_SCHEDULE: "Laporan terjadwal",
   PUBLISH: "Publikasi terjadwal",
 };

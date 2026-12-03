@@ -5,7 +5,8 @@
  *  - SEO:    GSC/GA4 via Google connection → mock log
  *  - Ads:    Marketing API via Meta connection → mock log
  *  - Then the automation steps (features/ads-automation): Meta Ads anomaly
- *    alerts, the weekly auto ADS insight, and due recurring report schedules.
+ *    alerts, the daily campaign audit, the automatic client analysis
+ *    (weekly or monthly per `Client.autoInsight`), and due recurring report schedules.
  * Failures are captured per client so one broken token never stops the run.
  */
 import "server-only";
@@ -17,8 +18,10 @@ import { syncSocialMeta, syncSocialPublic } from "@/features/social/sync";
 import { syncSeoForClient } from "@/features/seo/sync";
 import { syncAdsForClient } from "@/features/ads/sync";
 import { detectAdAnomalies } from "@/features/ads-automation/detect";
-import { ensureWeeklyAdsInsight } from "@/features/ads-automation/insight";
+import { runAdAudit } from "@/features/ads-automation/audit";
+import { ensureAutoInsights } from "@/features/ads-automation/insight";
 import { runDueReportSchedules } from "@/features/ads-automation/schedules";
+import { linkSubmittedDrafts } from "@/features/campaigns/link";
 
 export type DailySyncSummary = { client: string; kind: string; status: "SUCCESS" | "FAILED"; mode: "real" | "demo"; message: string }[];
 
@@ -89,6 +92,14 @@ export async function runDailySync(opts: { clientId?: string; now?: Date } = {})
       summary.push({ client: client.slug, kind: "ADS_INSIGHTS", status: "FAILED", mode: "real", message: e instanceof Error ? e.message : String(e) });
     }
 
+    // ── Campaign builder: link submitted drafts to the campaigns the sync just stored ──
+    try {
+      const linked = await linkSubmittedDrafts(client.id);
+      if (linked > 0) summary.push({ client: client.slug, kind: "CAMPAIGN_LINK", status: "SUCCESS", mode: client.isDemo ? "demo" : "real", message: `${linked} draf tertaut` });
+    } catch (e) {
+      summary.push({ client: client.slug, kind: "CAMPAIGN_LINK", status: "FAILED", mode: client.isDemo ? "demo" : "real", message: e instanceof Error ? e.message : String(e) });
+    }
+
     // ── Ads automation: anomaly alerts (after the ads data is fresh) ──
     const mode = client.isDemo ? "demo" : "real";
     const errMsg = (e: unknown) => (e instanceof Error ? e.message : String(e));
@@ -99,12 +110,28 @@ export async function runDailySync(opts: { clientId?: string; now?: Date } = {})
       summary.push({ client: client.slug, kind: "ADS_ANOMALY", status: "FAILED", mode, message: errMsg(e) });
     }
 
-    // ── Weekly auto ADS insight (at most once per 7 days) ──
+    // ── Ads automation: campaign audit (per platform with data) ──
     try {
-      const r = await ensureWeeklyAdsInsight({ clientId: client.id, now });
-      if (r.generated) summary.push({ client: client.slug, kind: "ADS_AUTO_INSIGHT", status: "SUCCESS", mode: r.model === "mock" ? "demo" : "real", message: r.model ?? "" });
+      const r = await runAdAudit({ id: client.id }, { trigger: "DAILY", now });
+      if (r.auditId) summary.push({ client: client.slug, kind: "ADS_AUDIT", status: "SUCCESS", mode, message: `skor ${r.score} · ${r.findings} temuan, ${r.newCritical} kritis baru` });
     } catch (e) {
-      summary.push({ client: client.slug, kind: "ADS_AUTO_INSIGHT", status: "FAILED", mode, message: errMsg(e) });
+      summary.push({ client: client.slug, kind: "ADS_AUDIT", status: "FAILED", mode, message: errMsg(e) });
+    }
+
+    // ── Automatic client analysis (Client.autoInsight: Monday for last week, the 1st for last month) ──
+    try {
+      const r = await ensureAutoInsights({ clientId: client.id, now });
+      if (r.status === "no-ai") summary.push({ client: client.slug, kind: "AUTO_INSIGHT", status: "SUCCESS", mode, message: r.message ?? "" });
+      else if (r.generated.length > 0 || r.failed.length > 0)
+        summary.push({
+          client: client.slug,
+          kind: "AUTO_INSIGHT",
+          status: r.generated.length > 0 ? "SUCCESS" : "FAILED",
+          mode: r.model === "mock" ? "demo" : mode,
+          message: r.generated.length > 0 ? (r.message ?? "") : r.failed.map((f) => f.error).join("; "),
+        });
+    } catch (e) {
+      summary.push({ client: client.slug, kind: "AUTO_INSIGHT", status: "FAILED", mode, message: errMsg(e) });
     }
 
     // ── Recurring reports due today ──
